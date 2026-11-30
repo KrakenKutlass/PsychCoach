@@ -52,10 +52,12 @@ CMake into `$ANDROID_HOME` (default `/opt/android-sdk`), runs `expo prebuild`, t
 `./gradlew assembleRelease` for `arm64-v8a` (set `PSYCOACH_ANDROID_ARCHS=arm64-v8a,armeabi-v7a,x86_64`
 for more ABIs). Requires JDK 17+ and ~15 GB of disk.
 
-**Signing:** the Expo template signs `release` with the debug keystore. That APK installs for
-testing (enable "Install unknown apps"), but it is **not** suitable for distribution. For a
-release keystore, create one with `keytool -genkeypair -v -keystore psycoach-upload.jks ...`, add a
-`signingConfigs.release` block via a config plugin or EAS credentials, and never commit the keystore.
+**Signing:** the script never uses the public debug key (debug-signed APKs are routinely flagged
+as PUA by mobile antivirus). Supply your own keystore with `PSYCOACH_KEYSTORE`,
+`PSYCOACH_KEYSTORE_PASSWORD`, `PSYCOACH_KEY_ALIAS` and `PSYCOACH_KEY_PASSWORD`, or let the script
+generate one in `~/.psycoach/` (outside the repo, `chmod 600`). Back that keystore up: Android only
+accepts updates signed with the same key. Never commit it. The script fails if the result is still
+debug-signed. `PSYCOACH_API_URL` is required; a non-HTTPS URL enables cleartext traffic and prints a warning.
 
 Install on a device/emulator: `adb install -r app-release.apk`.
 
@@ -69,7 +71,8 @@ Install on a device/emulator: `adb install -r app-release.apk`.
 - `scripts/build-apk-local.sh` produced `app-release.apk` (arm64-v8a, ~31 MB) in ~13 minutes on a
   4-core Linux machine. `aapt2 dump badging` confirms `package=com.psycoach.app`,
   `versionName=0.1.0`, `targetSdkVersion=36`, label "PsyCoach", `RECORD_AUDIO`; `apksigner`
-  confirms it is signed with the Android **debug** certificate (testing only).
+  showed the first build was signed with the Android **debug** certificate; the script now signs
+  with a release keystore instead (verified: `CN=PsyCoach`, `usesCleartextTraffic=false` with an HTTPS URL).
 - The APK was **not** installed or run on a device/emulator in this environment.
 
 ## Not yet implemented on Android
