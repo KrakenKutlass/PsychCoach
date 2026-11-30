@@ -3,12 +3,14 @@ import { KeyboardAvoidingView, Platform, Text, View } from "react-native";
 import { Link } from "expo-router";
 import { TRAINING_DISCLAIMER } from "@psycoach/shared";
 import { colors, spacing } from "@psycoach/ui";
-import { Button, Field, Notice, Screen, t } from "@/components/ui";
+import { Button, Card, Checkbox, Field, Notice, Screen, t } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { api } from "@/lib/client";
 
 export default function SignIn() {
-  const { signIn } = useAuth();
+  const { signIn, signInAsGuest } = useAuth();
+  const [guestOver18, setGuestOver18] = useState(false);
+  const [guestLoading, setGuestLoading] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -28,6 +30,17 @@ export default function SignIn() {
       );
     }
     setLoading(false);
+  }
+
+  async function guest() {
+    setGuestLoading(true);
+    setError(null);
+    try {
+      await signInAsGuest();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+    setGuestLoading(false);
   }
 
   async function forgot() {
@@ -81,6 +94,25 @@ export default function SignIn() {
         <Link href="/(auth)/register" asChild>
           <Button title="Create an account" variant="secondary" />
         </Link>
+        <Card>
+          <Text style={t.h2}>Just want to try it?</Text>
+          <Text style={t.small}>
+            Continue as a guest on the Free plan. Guest data is removed after a few days of
+            inactivity; create an account to keep it.
+          </Text>
+          <Checkbox
+            checked={guestOver18}
+            onChange={setGuestOver18}
+            label="I confirm I am 18 or over and understand this is a training simulation."
+          />
+          <Button
+            title="Continue as guest"
+            variant="secondary"
+            onPress={guest}
+            loading={guestLoading}
+            disabled={!guestOver18}
+          />
+        </Card>
         <Text style={t.small}>{TRAINING_DISCLAIMER}</Text>
       </Screen>
     </KeyboardAvoidingView>

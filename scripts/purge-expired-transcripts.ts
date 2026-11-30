@@ -31,7 +31,22 @@ async function main() {
       },
     })
   ).count;
-  console.log(JSON.stringify({ event: "retention.purged", deleted, defaultDays: DEFAULT_DAYS }));
+  // Guest accounts with no sign-in activity for GUEST_RETENTION_DAYS are removed entirely
+  // (cascades to their sessions, transcripts and reports).
+  const guestDays = Number(process.env.GUEST_RETENTION_DAYS ?? 7);
+  const guestCutoff = new Date(now - guestDays * 86400_000);
+  const guests = (
+    await prisma.user.deleteMany({
+      where: {
+        isAnonymous: true,
+        createdAt: { lt: guestCutoff },
+        authSessions: { none: { updatedAt: { gte: guestCutoff } } },
+      },
+    })
+  ).count;
+  console.log(
+    JSON.stringify({ event: "retention.purged", deleted, guests, defaultDays: DEFAULT_DAYS }),
+  );
 }
 
 main()

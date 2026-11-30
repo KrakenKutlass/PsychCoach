@@ -8,6 +8,7 @@ compliance statement. A disclaimer does not make the product compliant with anyt
 | Requirement | Implementation |
 | --- | --- |
 | Adults only (18+) | Registration requires an 18+ attestation, enforced server-side by an auth hook (`over18Confirmed`). |
+| Guest access | "Continue as guest" requires the same 18+ confirmation (server-enforced), is rate limited (5 per 5 min per IP), gets the Free plan only, and is purged with all its data after `GUEST_RETENTION_DAYS` (default 7) without sign-in activity. Registering migrates the guest's sessions to the new account. Disable with `GUEST_ACCESS_ENABLED=false`. |
 | Fictional, adult scenarios only | Schema enforces client age ≥ 18 and adult age bands; content is original and fictional. Avatars are abstract initials. |
 | No child/adolescent, hypnosis or real-case scenarios | None exist; no upload or case-import feature exists. |
 | Sensitive topics (self-harm, suicide, abuse, immediate danger) | Excluded from the MVP. `safetyNotes.sensitiveContent` + `professionalReview.reviewed` is reserved; the schema rejects sensitive scenarios without recorded review and the seed won't publish them. Simulator prompts forbid introducing such content and give scripted, non-escalating answers if a student raises risk. |

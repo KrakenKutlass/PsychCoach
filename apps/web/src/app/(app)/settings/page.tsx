@@ -4,6 +4,7 @@ import { AppShell } from "@/components/app/app-shell";
 import { Card, PageHeader } from "@/components/ui";
 import {
   DeleteAccount,
+  GuestAccount,
   PrivacySettings,
   ProfileSettings,
   SecuritySettings,
@@ -24,7 +25,7 @@ export default async function SettingsPage() {
       <div className="space-y-6">
         <ProfileSettings me={me} />
         <PrivacySettings me={me} />
-        <SecuritySettings />
+        {me.user.isGuest ? <GuestAccount /> : <SecuritySettings />}
         <Card className="text-sm text-ink-700">
           <h2 className="mb-2 font-semibold text-ink-900">About PsyCoach</h2>
           <p>
@@ -41,7 +42,7 @@ export default async function SettingsPage() {
             </Link>
           </p>
         </Card>
-        <DeleteAccount />
+        {!me.user.isGuest && <DeleteAccount />}
       </div>
     </AppShell>
   );

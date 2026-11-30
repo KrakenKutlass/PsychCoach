@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { Button, Field, Notice, inputClass } from "@/components/ui";
+import { authErrorMessage } from "./errors";
 import { NO_REAL_CLIENT_DATA_NOTICE } from "@psycoach/shared";
 
 export function RegisterForm() {
@@ -32,11 +33,9 @@ export function RegisterForm() {
     setLoading(false);
     if (error) {
       setError(
-        error.status === 429
-          ? "Too many attempts. Please wait a few minutes."
-          : error.message?.includes("exist")
-            ? "An account with that email already exists. Try signing in."
-            : (error.message ?? "Registration failed. Please try again."),
+        error.status === 422 || error.message?.toLowerCase().includes("exist")
+          ? "An account with that email already exists. Try signing in."
+          : authErrorMessage(error.status, error.message, "Registration failed. Please try again."),
       );
       return;
     }

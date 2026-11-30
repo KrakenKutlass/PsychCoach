@@ -34,6 +34,14 @@ Compose runs three services: `db` (PostgreSQL 16, named volume `pgdata`, health-
 (one-shot `prisma migrate deploy` + idempotent scenario seed) and `web` (non-root standalone Next.js
 server with a health check). `web` starts only after `migrate` succeeds.
 
+`docker compose ps -a` shows `migrate` as **`Exited (0)`** — that is expected: it is a one-shot job
+that applies migrations and seeds scenarios, then stops. Any other exit code is a real failure
+(`docker compose logs migrate`).
+
+To try it without registering, use **Continue as guest** on the sign-in page (18+ confirmation
+still required). Guests get the Free plan; registering later keeps their sessions. Turn it off with
+`GUEST_ACCESS_ENABLED=false`.
+
 Without any API keys the app runs in a clearly labelled **demo mode**: an offline rule-based
 simulated client, a rule-based assessor, voice disabled and billing disabled.
 

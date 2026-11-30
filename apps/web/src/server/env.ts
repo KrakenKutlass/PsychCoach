@@ -14,6 +14,9 @@ const EnvSchema = z.object({
   AUTH_SECRET: z.string().min(32, "AUTH_SECRET must be at least 32 characters"),
   AUTH_TRUSTED_ORIGINS: optional,
   RATE_LIMIT_DISABLED: optional,
+  /** "Continue as guest" sign-in. On unless set to "false". */
+  GUEST_ACCESS_ENABLED: optional,
+  GUEST_RETENTION_DAYS: z.coerce.number().int().min(1).max(365).default(7),
 
   AI_TEXT_PROVIDER: optional,
   AI_TEXT_API_KEY: optional,

@@ -7,6 +7,8 @@ export interface CurrentUser {
   id: string;
   email: string;
   displayName: string;
+  /** Guest account ("Continue as guest"); has no email or password. */
+  isGuest: boolean;
 }
 
 function toUser(u: {
@@ -14,9 +16,10 @@ function toUser(u: {
   email: string;
   displayName?: unknown;
   name?: unknown;
+  isAnonymous?: unknown;
 }): CurrentUser {
   const displayName = (u.displayName ?? u.name ?? "") as string;
-  return { id: u.id, email: u.email, displayName };
+  return { id: u.id, email: u.email, displayName, isGuest: u.isAnonymous === true };
 }
 
 /**

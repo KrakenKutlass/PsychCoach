@@ -39,7 +39,14 @@ export default function Settings() {
       <Card>
         <Text style={t.h2}>Account</Text>
         <Text style={t.body}>{me?.user.displayName}</Text>
-        <Text style={t.small}>{me?.user.email}</Text>
+        {me?.user.isGuest ? (
+          <Notice title="Guest account">
+            You can't sign back in to a guest account after signing out. Create an account on the
+            website to keep your history.
+          </Notice>
+        ) : (
+          <Text style={t.small}>{me?.user.email}</Text>
+        )}
       </Card>
       <Card style={{ gap: spacing.md }}>
         <Text style={t.h2}>Privacy &amp; data</Text>

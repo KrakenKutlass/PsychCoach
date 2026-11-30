@@ -59,7 +59,7 @@ export function ProfileSettings({ me }: { me: MeDTO }) {
         <Field id="email" label="Email">
           <input
             id="email"
-            value={me.user.email}
+            value={me.user.isGuest ? "Guest account (no email)" : me.user.email}
             disabled
             className={`${inputClass} bg-sand-100`}
           />
@@ -311,6 +311,62 @@ export function DeleteAccount() {
           </div>
         </form>
       )}
+    </Card>
+  );
+}
+
+export function GuestAccount() {
+  const router = useRouter();
+  const [confirming, setConfirming] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  async function remove() {
+    setLoading(true);
+    const res = await fetch("/api/auth/delete-anonymous-user", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: "{}",
+      credentials: "same-origin",
+    }).catch(() => null);
+    setLoading(false);
+    if (!res?.ok) return setError("Couldn't delete the guest account. Please try again.");
+    router.push("/");
+    router.refresh();
+  }
+  return (
+    <Card className="space-y-4 border-lavender-100">
+      <div>
+        <h2 className="font-semibold">Guest account</h2>
+        <p className="mt-1 text-sm text-ink-500">
+          You&apos;re practising as a guest on the Free plan. Guest accounts have no email or
+          password, so you can&apos;t sign back in after signing out, and inactive guest data is
+          deleted automatically after a few days. Creating an account keeps your sessions.
+        </p>
+      </div>
+      {error && <Notice tone="warning">{error}</Notice>}
+      <div className="flex flex-wrap gap-2">
+        <a
+          href="/register"
+          className="inline-flex min-h-11 items-center rounded-xl bg-lavender-600 px-4 text-sm font-medium text-white hover:bg-lavender-500"
+        >
+          Create an account
+        </a>
+        {!confirming ? (
+          <Button variant="secondary" onClick={() => setConfirming(true)}>
+            Delete guest account and data
+          </Button>
+        ) : (
+          <span className="inline-flex flex-wrap items-center gap-2 text-sm" role="group">
+            Permanently delete this guest account and all its sessions?
+            <Button variant="danger" size="sm" loading={loading} onClick={remove}>
+              Delete
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => setConfirming(false)}>
+              Cancel
+            </Button>
+          </span>
+        )}
+      </div>
     </Card>
   );
 }

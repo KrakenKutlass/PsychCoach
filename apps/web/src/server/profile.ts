@@ -12,7 +12,12 @@ export async function getMe(userId: string): Promise<MeDTO> {
   const profile = user.profile ?? (await prisma.userProfile.create({ data: { userId } }));
   const prefs = (profile.preferences ?? {}) as { preferredMode?: "TEXT" | "VOICE" };
   return {
-    user: { id: user.id, email: user.email, displayName: user.displayName },
+    user: {
+      id: user.id,
+      email: user.isAnonymous ? "" : user.email,
+      displayName: user.displayName,
+      isGuest: user.isAnonymous,
+    },
     profile: {
       experienceLevel: profile.experienceLevel,
       transcriptRetentionDays: effectiveRetentionDays(profile.transcriptRetentionDays),

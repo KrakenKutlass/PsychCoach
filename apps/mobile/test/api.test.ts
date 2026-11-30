@@ -62,6 +62,25 @@ describe("mobile API client", () => {
     expect(fetchImpl.mock.calls[1]![1].headers.authorization).toBe("Bearer tok_header");
   });
 
+  it("signs in as a guest with the 18+ confirmation and stores the token", async () => {
+    const store = memoryStore();
+    const fetchImpl = vi.fn().mockResolvedValueOnce(
+      json(
+        200,
+        {
+          token: "guest_tok",
+          user: { id: "g1", email: "x@guest.psycoach.invalid", name: "Guest" },
+        },
+        { "set-auth-token": "guest_tok" },
+      ),
+    );
+    const api = new PsyCoachApi({ baseUrl: "http://api.test", tokenStore: store, fetchImpl });
+    await api.signInAsGuest();
+    expect(fetchImpl.mock.calls[0]![0]).toBe("http://api.test/api/auth/sign-in/anonymous");
+    expect(JSON.parse(fetchImpl.mock.calls[0]![1].body)).toEqual({ over18Confirmed: true });
+    expect(store.value).toBe("guest_tok");
+  });
+
   it("validates responses against the shared contract", async () => {
     const fetchImpl = vi.fn().mockResolvedValue(json(200, { ...usage, plan: "platinum" }));
     const api = new PsyCoachApi({

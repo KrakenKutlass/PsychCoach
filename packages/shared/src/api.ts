@@ -283,7 +283,12 @@ export const VoiceSessionResponseSchema = z.discriminatedUnion("available", [
 export type VoiceSessionResponse = z.infer<typeof VoiceSessionResponseSchema>;
 
 export const MeDTOSchema = z.object({
-  user: z.object({ id: z.string(), email: z.string(), displayName: z.string() }),
+  user: z.object({
+    id: z.string(),
+    email: z.string(),
+    displayName: z.string(),
+    isGuest: z.boolean(),
+  }),
   profile: z.object({
     experienceLevel: z.enum(["NEW", "IN_TRAINING", "QUALIFIED_CPD"]),
     transcriptRetentionDays: z.number(),

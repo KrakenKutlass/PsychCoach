@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { Button, Field, Notice, inputClass } from "@/components/ui";
+import { authErrorMessage } from "./errors";
 
 function safeNext(next: string | null) {
   return next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
@@ -28,9 +29,9 @@ export function LoginForm() {
     setLoading(false);
     if (error) {
       setError(
-        error.status === 429
-          ? "Too many attempts. Please wait a minute and try again."
-          : "Email or password is incorrect.",
+        error.status === 401
+          ? "Email or password is incorrect."
+          : authErrorMessage(error.status, error.message, "Sign-in failed. Please try again."),
       );
       return;
     }

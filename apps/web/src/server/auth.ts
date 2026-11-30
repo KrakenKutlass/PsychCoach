@@ -1,18 +1,41 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { APIError, createAuthMiddleware } from "better-auth/api";
-import { bearer } from "better-auth/plugins";
+import { anonymous, bearer } from "better-auth/plugins";
 import { prisma } from "./db";
 import { env } from "./env";
 import { sendPasswordResetEmail } from "./email";
 import { cancelSubscriptionsForUser } from "./billing/stripe";
+import { logger } from "./logger";
+
+/**
+ * The origin the browser actually used to reach this server, derived from the Host header.
+ * Browsers always send the real target Host, so an Origin equal to it is a same-origin request;
+ * cross-site requests still fail the check. This lets the app work when opened via 127.0.0.1,
+ * a LAN IP or a different port, not only the exact APP_URL.
+ */
+export function selfOrigin(request?: Request): string | null {
+  if (!request) return null;
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  if (!host) return null;
+  const proto =
+    request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() ??
+    new URL(request.url).protocol.replace(":", "");
+  return `${proto}://${host.split(",")[0]!.trim()}`;
+}
+
+/** Read per request so the flag can be changed without rebuilding. On unless "false". */
+export function guestAccessEnabled() {
+  return process.env.GUEST_ACCESS_ENABLED?.trim().toLowerCase() !== "false";
+}
 
 function createAuth() {
   const e = env();
-  const trustedOrigins = [
+  const configuredOrigins = [
     e.APP_URL,
     ...(e.AUTH_TRUSTED_ORIGINS?.split(",").map((s) => s.trim()) ?? []),
   ];
+  const trustedOrigins = (request?: Request) => [...configuredOrigins, selfOrigin(request)];
   const rateLimitEnabled = e.RATE_LIMIT_DISABLED !== "true";
 
   return betterAuth({
@@ -59,14 +82,29 @@ function createAuth() {
         "/request-password-reset": { window: 300, max: 3 },
         "/reset-password": { window: 300, max: 5 },
         "/delete-user": { window: 300, max: 3 },
+        // Each guest gets a Free allowance, so limit how fast guest accounts can be created.
+        "/sign-in/anonymous": { window: 300, max: 5 },
       },
     },
     advanced: {
       useSecureCookies: e.APP_URL.startsWith("https://"),
+      // Always enforce the CSRF origin check (Better Auth skips it when NODE_ENV=test otherwise).
+      disableOriginCheck: false,
       ipAddress: { ipAddressHeaders: ["x-forwarded-for", "x-real-ip"] },
     },
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
+        if (ctx.path === "/sign-in/anonymous") {
+          if (!guestAccessEnabled()) {
+            throw new APIError("NOT_FOUND", { message: "Guest access is turned off." });
+          }
+          const body = (ctx.body ?? {}) as { over18Confirmed?: unknown };
+          if (body.over18Confirmed !== true) {
+            throw new APIError("BAD_REQUEST", {
+              message: "PsyCoach is for adults. Please confirm you are 18 or over.",
+            });
+          }
+        }
         if (ctx.path === "/sign-up/email") {
           const body = (ctx.body ?? {}) as { over18Confirmed?: unknown };
           if (body.over18Confirmed !== true) {
@@ -80,6 +118,12 @@ function createAuth() {
     databaseHooks: {
       user: {
         create: {
+          before: async (user, ctx) => {
+            // Guests confirmed 18+ in the request (checked in the before-hook above).
+            if (ctx?.path === "/sign-in/anonymous") {
+              return { data: { ...user, over18Confirmed: true } };
+            }
+          },
           after: async (user) => {
             await prisma.userProfile.upsert({
               where: { userId: user.id },
@@ -90,7 +134,24 @@ function createAuth() {
         },
       },
     },
-    plugins: [bearer()],
+    plugins: [
+      bearer(),
+      anonymous({
+        emailDomainName: "guest.psycoach.invalid",
+        generateName: () => "Guest",
+        // When a guest registers a real account, move their practice history across before the
+        // guest user is deleted.
+        onLinkAccount: async ({ anonymousUser, newUser }) => {
+          const from = anonymousUser.user.id;
+          const to = newUser.user.id;
+          await prisma.$transaction([
+            prisma.session.updateMany({ where: { userId: from }, data: { userId: to } }),
+            prisma.usageRecord.updateMany({ where: { userId: from }, data: { userId: to } }),
+          ]);
+          logger.info("auth.guest_linked", { from, to });
+        },
+      }),
+    ],
   });
 }
 

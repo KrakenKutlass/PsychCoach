@@ -18,6 +18,7 @@ interface AuthState {
   me: MeDTO | null;
   signIn(email: string, password: string): Promise<void>;
   signUp(name: string, email: string, password: string): Promise<void>;
+  signInAsGuest(): Promise<void>;
   signOut(): Promise<void>;
   refresh(): Promise<void>;
 }
@@ -65,6 +66,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       refresh,
       async signIn(email, password) {
         await api.signIn(email, password);
+        await refresh();
+      },
+      async signInAsGuest() {
+        await api.signInAsGuest();
         await refresh();
       },
       async signUp(name, email, password) {

@@ -59,16 +59,39 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-export function AppNav({ displayName, planName }: { displayName: string; planName: string }) {
+export function AppNav({
+  displayName,
+  planName,
+  isGuest,
+}: {
+  displayName: string;
+  planName: string;
+  isGuest: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const signOut = async () => {
+    if (
+      isGuest &&
+      !window.confirm(
+        "You're using a guest account. After signing out you can't sign back in to it. Sign out anyway?",
+      )
+    )
+      return;
     await authClient.signOut();
     router.push("/login");
     router.refresh();
   };
   const footer = (
     <div className="space-y-3 border-t border-white/10 pt-4">
+      {isGuest && (
+        <Link
+          href="/register"
+          className="flex min-h-11 items-center justify-center rounded-xl bg-lavender-600 px-3 text-sm font-medium text-white hover:bg-lavender-500"
+        >
+          Create an account to keep your progress
+        </Link>
+      )}
       <Link
         href="/billing"
         className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm text-slate-400 hover:bg-white/5 hover:text-white"
@@ -81,6 +104,7 @@ export function AppNav({ displayName, planName }: { displayName: string; planNam
       <div className="flex items-center justify-between gap-2 px-3">
         <span className="truncate text-sm text-white" title={displayName}>
           {displayName}
+          {isGuest && <span className="ml-1 text-slate-400">(guest)</span>}
         </span>
         <button
           onClick={signOut}

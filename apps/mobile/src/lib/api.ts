@@ -177,6 +177,11 @@ export class PsyCoachApi {
     return this.authCall("/api/auth/sign-in/email", { email, password });
   }
 
+  /** Temporary Free-plan guest account (no email/password). Requires the 18+ confirmation. */
+  signInAsGuest() {
+    return this.authCall("/api/auth/sign-in/anonymous", { over18Confirmed: true });
+  }
+
   signUp(input: { name: string; email: string; password: string; over18Confirmed: true }) {
     return this.authCall("/api/auth/sign-up/email", input);
   }

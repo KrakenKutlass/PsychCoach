@@ -15,7 +15,11 @@ export async function AppShell({
   const ent = await getEntitlements(user.id);
   return (
     <div className="min-h-dvh">
-      <AppNav displayName={user.displayName} planName={PLAN_MARKETING[ent.plan].name} />
+      <AppNav
+        displayName={user.displayName}
+        planName={PLAN_MARKETING[ent.plan].name}
+        isGuest={user.isGuest}
+      />
       <main id="main" className="lg:pl-64">
         <div
           className={

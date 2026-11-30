@@ -38,6 +38,18 @@ export async function purgeExpiredTranscripts(now = new Date()) {
     },
   });
   deleted += r.count;
-  logger.info("retention.purged", { deleted, defaultDays: e.TRANSCRIPT_RETENTION_DAYS });
+  const guestCutoff = new Date(now.getTime() - e.GUEST_RETENTION_DAYS * 86400_000);
+  const guests = await prisma.user.deleteMany({
+    where: {
+      isAnonymous: true,
+      createdAt: { lt: guestCutoff },
+      authSessions: { none: { updatedAt: { gte: guestCutoff } } },
+    },
+  });
+  logger.info("retention.purged", {
+    deleted,
+    guests: guests.count,
+    defaultDays: e.TRANSCRIPT_RETENTION_DAYS,
+  });
   return deleted;
 }

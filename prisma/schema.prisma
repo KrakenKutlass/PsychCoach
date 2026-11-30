@@ -21,6 +21,8 @@ model User {
   image           String?
   /// Student attested they are 18 or over at registration (MVP eligibility).
   over18Confirmed Boolean   @default(false)
+  /// Guest account created via "Continue as guest" (Better Auth anonymous plugin).
+  isAnonymous     Boolean   @default(false)
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
@@ -31,6 +33,7 @@ model User {
   subscription  Subscription?
   usageRecords  UsageRecord[]
 
+  @@index([isAnonymous, updatedAt])
   @@map("users")
 }
 

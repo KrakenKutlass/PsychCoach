@@ -7,6 +7,7 @@ Last verified: 2026-11-30.
 - Web app, all routes: `/`, `/pricing`, `/login`, `/register`, `/forgot-password`, `/reset-password`,
   `/dashboard`, `/scenarios`, `/scenarios/[id]`, `/session/[id]`, `/sessions`, `/sessions/[id]`,
   `/progress`, `/learn`, `/learn/[slug]`, `/settings`, `/billing`, `/privacy`, `/terms`.
+- Guest access ("Continue as guest") on web and Android, with account linking on registration.
 - Email/password auth (Better Auth): registration with 18+ attestation, login, logout, password reset
   (link printed to server console in dev), change password, account deletion, route protection;
   cookie sessions on web, bearer tokens on Android.

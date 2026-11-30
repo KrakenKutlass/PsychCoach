@@ -151,6 +151,16 @@ and capped server-side.
 
 Errors: `{ "error": { "code", "message", "details?" } }`.
 
+## Auth origins and guests
+
+Better Auth rejects state-changing auth requests whose `Origin` isn't trusted (CSRF protection).
+Trusted origins are `APP_URL`, `AUTH_TRUSTED_ORIGINS`, and the origin derived from the request's own
+`Host`/`X-Forwarded-Host` — so the app works when opened via `127.0.0.1`, a LAN IP or another port,
+while cross-site origins are still rejected. The check is forced on even under `NODE_ENV=test`.
+
+Guests use Better Auth's anonymous plugin (`POST /api/auth/sign-in/anonymous`, body
+`{"over18Confirmed": true}`). `User.isAnonymous` marks them; `/api/me` returns `isGuest`.
+
 ## Rate limiting
 
 Better Auth's limiter covers auth endpoints (sign-in 5/min, sign-up 5/5 min, reset 3/5 min,

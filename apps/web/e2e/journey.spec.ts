@@ -78,3 +78,24 @@ test("protected routes redirect signed-out visitors to login", async ({ page }) 
   await page.goto("/dashboard");
   await expect(page).toHaveURL(/\/login\?next=%2Fdashboard/);
 });
+
+test("guest can practise without registering", async ({ page }) => {
+  await page.goto("/login");
+  await page.waitForLoadState("networkidle");
+  const guestButton = page.getByRole("button", { name: "Continue as guest" });
+  await expect(guestButton).toBeDisabled();
+  await page.getByText("I confirm I am 18 or over and understand").click();
+  await guestButton.click();
+  await expect(page).toHaveURL(/\/dashboard/);
+  await expect(page.getByText("(guest)").first()).toBeVisible();
+  await page.goto("/scenarios/anxious-student");
+  await page
+    .getByLabel("I understand this is a training simulation with a fictional client.")
+    .check();
+  await page.getByRole("button", { name: "Start session" }).click();
+  await expect(page).toHaveURL(/\/session\//);
+  const composer = page.getByLabel("Your response to Leah");
+  await composer.fill("Hi Leah, what brings you here today?");
+  await composer.press("Enter");
+  await expect(page.getByRole("log").getByText(/exams/).last()).toBeVisible();
+});
