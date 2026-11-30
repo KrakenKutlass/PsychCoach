@@ -146,20 +146,18 @@ describe("text provider adapters (mocked HTTP, no paid calls)", () => {
   });
 
   it("strips reasoning blocks from thinking models and merges extra body fields", async () => {
-    const f = vi
-      .fn()
-      .mockResolvedValue(
-        ok({
-          choices: [
-            {
-              message: {
-                content:
-                  '<think>Let me consider {braces}...</think>\n{"reply":"Hi","disclosedIds":[]}',
-              },
+    const f = vi.fn().mockResolvedValue(
+      ok({
+        choices: [
+          {
+            message: {
+              content:
+                '<think>Let me consider {braces}...</think>\n{"reply":"Hi","disclosedIds":[]}',
             },
-          ],
-        }),
-      );
+          },
+        ],
+      }),
+    );
     const p = createProvider(
       {
         provider: "vllm",
