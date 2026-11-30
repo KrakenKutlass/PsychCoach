@@ -11,6 +11,7 @@ export function getSimulatorProvider(): TextProvider | null {
     baseUrl: e.AI_TEXT_BASE_URL,
     timeoutMs: e.AI_TEXT_TIMEOUT_MS,
     jsonMode: e.AI_TEXT_JSON_MODE,
+    extraBody: e.AI_TEXT_EXTRA_BODY,
   });
 }
 
@@ -30,6 +31,7 @@ export function getAssessorProvider(): TextProvider | null {
     baseUrl: e.AI_ASSESSMENT_BASE_URL ?? (sameProvider ? e.AI_TEXT_BASE_URL : undefined),
     timeoutMs: e.AI_ASSESSMENT_TIMEOUT_MS ?? (sameProvider ? e.AI_TEXT_TIMEOUT_MS : undefined),
     jsonMode: e.AI_ASSESSMENT_JSON_MODE ?? (sameProvider ? e.AI_TEXT_JSON_MODE : undefined),
+    extraBody: e.AI_ASSESSMENT_EXTRA_BODY ?? (sameProvider ? e.AI_TEXT_EXTRA_BODY : undefined),
   });
 }
 

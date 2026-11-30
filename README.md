@@ -134,7 +134,9 @@ LM Studio: "Serve on local network"; llama.cpp: `--host 0.0.0.0`), and its port 
 its firewall. The web container reaches LAN addresses through Docker's default bridge network;
 for a server on the Docker host itself use `http://host.docker.internal:<port>`. Check
 `/api/health`: `providers.text.provider` should read `openai-compatible` with `mock: false`.
-If the server rejects `response_format`, set `AI_TEXT_JSON_MODE=false`. Small models may
+If the server rejects `response_format`, set `AI_TEXT_JSON_MODE=false`. For "thinking" models
+(e.g. Qwen3 on vLLM) set `AI_TEXT_EXTRA_BODY={"chat_template_kwargs":{"enable_thinking":false}}`;
+any `<think>…</think>` output is stripped and never shown to students. Small models may
 return malformed feedback JSON; PsyCoach then falls back to the rule-based assessor and says so
 in the report. Live voice still requires OpenAI Realtime.
 

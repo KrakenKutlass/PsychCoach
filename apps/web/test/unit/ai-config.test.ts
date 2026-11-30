@@ -57,6 +57,23 @@ describe("AI provider configuration from environment", () => {
     expect(c.assessorInfo()).toEqual({ provider: "mock", mock: true });
   });
 
+  it("parses AI_TEXT_EXTRA_BODY as JSON and rejects non-objects", async () => {
+    const ok = await load({
+      AI_TEXT_PROVIDER: "vllm",
+      AI_TEXT_BASE_URL: "http://utvllm.example:8000",
+      AI_TEXT_MODEL: "radiance/qwen-test",
+      AI_TEXT_EXTRA_BODY: '{"chat_template_kwargs":{"enable_thinking":false}}',
+    });
+    expect(ok.getSimulatorProvider()).not.toBeNull();
+    const bad = await load({
+      AI_TEXT_PROVIDER: "vllm",
+      AI_TEXT_BASE_URL: "http://utvllm.example:8000",
+      AI_TEXT_MODEL: "m",
+      AI_TEXT_EXTRA_BODY: "[1,2]",
+    });
+    expect(() => bad.getSimulatorProvider()).toThrow(/AI_TEXT_EXTRA_BODY/);
+  });
+
   it("rejects a malformed base URL at startup", async () => {
     const c = await load({
       AI_TEXT_PROVIDER: "local",

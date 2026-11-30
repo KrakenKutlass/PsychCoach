@@ -20,6 +20,19 @@ const optionalBool = optional.transform((v) =>
   v === undefined ? undefined : !["false", "0", "no", "off"].includes(v.toLowerCase()),
 );
 
+const optionalJsonObject = optional.transform((v, ctx) => {
+  if (v === undefined) return undefined;
+  try {
+    const parsed = JSON.parse(v);
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed))
+      return parsed as Record<string, unknown>;
+  } catch {
+    /* fall through */
+  }
+  ctx.addIssue({ code: "custom", message: "must be a JSON object" });
+  return z.NEVER;
+});
+
 const EnvSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   APP_URL: z.string().url().default("http://localhost:3000"),
@@ -38,12 +51,15 @@ const EnvSchema = z.object({
   AI_TEXT_BASE_URL: optionalUrl,
   AI_TEXT_TIMEOUT_MS: optionalInt,
   AI_TEXT_JSON_MODE: optionalBool,
+  /** JSON object merged into each request, e.g. {"chat_template_kwargs":{"enable_thinking":false}} */
+  AI_TEXT_EXTRA_BODY: optionalJsonObject,
   AI_ASSESSMENT_PROVIDER: optional,
   AI_ASSESSMENT_API_KEY: optional,
   AI_ASSESSMENT_MODEL: optional,
   AI_ASSESSMENT_BASE_URL: optionalUrl,
   AI_ASSESSMENT_TIMEOUT_MS: optionalInt,
   AI_ASSESSMENT_JSON_MODE: optionalBool,
+  AI_ASSESSMENT_EXTRA_BODY: optionalJsonObject,
   AI_VOICE_PROVIDER: optional,
   AI_VOICE_API_KEY: optional,
   AI_VOICE_MODEL: optional,

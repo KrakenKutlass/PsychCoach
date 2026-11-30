@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  stripReasoning,
   createAnthropicProvider,
   createOpenAIProvider,
   createProvider,
@@ -142,6 +143,54 @@ describe("text provider adapters (mocked HTTP, no paid calls)", () => {
       .catch((e) => e);
     expect(err).toBeInstanceOf(ProviderError);
     expect(err.message).toMatch(/timed out/);
+  });
+
+  it("strips reasoning blocks from thinking models and merges extra body fields", async () => {
+    const f = vi
+      .fn()
+      .mockResolvedValue(
+        ok({
+          choices: [
+            {
+              message: {
+                content:
+                  '<think>Let me consider {braces}...</think>\n{"reply":"Hi","disclosedIds":[]}',
+              },
+            },
+          ],
+        }),
+      );
+    const p = createProvider(
+      {
+        provider: "vllm",
+        baseUrl: "http://utvllm.example:8000",
+        model: "radiance/qwen-test",
+        apiKey: "k",
+        extraBody: {
+          chat_template_kwargs: { enable_thinking: false },
+          model: "hijack",
+          messages: [],
+        },
+      },
+      f,
+    );
+    const r = await p!.complete({
+      system: "s",
+      messages: [{ role: "user", content: "hi" }],
+      maxTokens: 5,
+      json: true,
+    });
+    expect(r.text).toBe('{"reply":"Hi","disclosedIds":[]}');
+    const body = JSON.parse(f.mock.calls[0]![1].body);
+    expect(body.chat_template_kwargs).toEqual({ enable_thinking: false });
+    expect(body.model).toBe("radiance/qwen-test"); // reserved keys can't be overridden
+    expect(body.messages.length).toBe(2);
+  });
+
+  it("treats an unfinished reasoning block as no answer", () => {
+    expect(stripReasoning("<think>still thinking when the token limit hit")).toBe("");
+    expect(stripReasoning("Answer")).toBe("Answer");
+    expect(stripReasoning("<THINK>a</THINK> Answer <think>b</think>")).toBe("Answer");
   });
 
   it("extracts JSON from fenced or chatty model output", () => {

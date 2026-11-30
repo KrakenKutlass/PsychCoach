@@ -90,8 +90,30 @@ export interface ProviderOptions {
   timeoutMs?: number;
   /** Send `response_format: json_object`. Disable for servers that reject it. Default true. */
   jsonMode?: boolean;
+  /**
+   * Extra fields merged into the request body, e.g. vLLM/Qwen3
+   * `{"chat_template_kwargs":{"enable_thinking":false}}`. Cannot override model/messages.
+   */
+  extraBody?: Record<string, unknown>;
   /** Identifier recorded on sessions and shown in the UI. */
   id?: string;
+}
+
+const RESERVED_BODY_KEYS = new Set(["model", "messages", "stream"]);
+function omitReserved(extra?: Record<string, unknown>) {
+  if (!extra) return {};
+  return Object.fromEntries(Object.entries(extra).filter(([k]) => !RESERVED_BODY_KEYS.has(k)));
+}
+
+/**
+ * Removes `<think>…</think>` reasoning blocks some models emit before the answer. An unclosed
+ * block (reasoning cut off by the token limit) means there is no answer, so it yields "".
+ */
+export function stripReasoning(text: string): string {
+  let out = text.replace(/<think>[\s\S]*?<\/think>/gi, "");
+  const open = out.search(/<think>/i);
+  if (open !== -1) out = out.slice(0, open);
+  return out.trim();
 }
 
 /**
@@ -141,6 +163,7 @@ export function createOpenAIProvider(
             ...req.messages,
           ],
           ...(req.json && jsonMode ? { response_format: { type: "json_object" } } : {}),
+          ...omitReserved(opts.extraBody),
         },
         opts.timeoutMs ?? req.timeoutMs ?? 30_000,
         id,
@@ -149,7 +172,8 @@ export function createOpenAIProvider(
       const usage = data.usage as
         { prompt_tokens?: number; completion_tokens?: number } | undefined;
       return {
-        text: choices?.[0]?.message?.content ?? "",
+        // Reasoning models (Qwen3, DeepSeek-R1...) may inline their thinking; never show it.
+        text: stripReasoning(choices?.[0]?.message?.content ?? ""),
         usage: {
           inputTokens: usage?.prompt_tokens ?? 0,
           outputTokens: usage?.completion_tokens ?? 0,
@@ -218,6 +242,7 @@ export interface ProviderConfig {
   baseUrl?: string;
   timeoutMs?: number;
   jsonMode?: boolean;
+  extraBody?: Record<string, unknown>;
 }
 
 export function createProvider(
@@ -241,6 +266,7 @@ export function createProvider(
       // Local models are often slower than hosted APIs.
       timeoutMs: cfg.timeoutMs ?? 120_000,
       jsonMode: cfg.jsonMode,
+      extraBody: cfg.extraBody,
     });
   }
 
@@ -248,7 +274,12 @@ export function createProvider(
     logger.warn("ai.provider_missing_key", { provider: id });
     return null;
   }
-  const opts = { baseUrl: cfg.baseUrl, timeoutMs: cfg.timeoutMs, jsonMode: cfg.jsonMode };
+  const opts = {
+    baseUrl: cfg.baseUrl,
+    timeoutMs: cfg.timeoutMs,
+    jsonMode: cfg.jsonMode,
+    extraBody: cfg.extraBody,
+  };
   if (id === "openai") return createOpenAIProvider(cfg.apiKey, cfg.model, fetchImpl, opts);
   if (id === "anthropic") return createAnthropicProvider(cfg.apiKey, cfg.model, fetchImpl, opts);
   logger.warn("ai.provider_unknown", { provider: id });
