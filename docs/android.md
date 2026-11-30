@@ -66,7 +66,11 @@ Install on a device/emulator: `adb install -r app-release.apk`.
   message retry, 401 handling, contract validation) and core navigation screens.
 - `pnpm --filter @psycoach/mobile export:android` — Hermes bundle compiles (1,266 modules).
 - `expo prebuild` generates the native project with the expected application id and permissions.
-- See `docs/status.md` for whether the local Gradle APK build was completed in this environment.
+- `scripts/build-apk-local.sh` produced `app-release.apk` (arm64-v8a, ~31 MB) in ~13 minutes on a
+  4-core Linux machine. `aapt2 dump badging` confirms `package=com.psycoach.app`,
+  `versionName=0.1.0`, `targetSdkVersion=36`, label "PsyCoach", `RECORD_AUDIO`; `apksigner`
+  confirms it is signed with the Android **debug** certificate (testing only).
+- The APK was **not** installed or run on a device/emulator in this environment.
 
 ## Not yet implemented on Android
 
