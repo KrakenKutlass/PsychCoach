@@ -1,0 +1,64 @@
+import "server-only";
+import { z } from "zod";
+import { resolvePlanLimits } from "@psycoach/shared";
+
+const optional = z
+  .string()
+  .optional()
+  .transform((v) => (v && v.trim() !== "" ? v.trim() : undefined));
+
+const EnvSchema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  APP_URL: z.string().url().default("http://localhost:3000"),
+  DATABASE_URL: z.string().min(1),
+  AUTH_SECRET: z.string().min(32, "AUTH_SECRET must be at least 32 characters"),
+  AUTH_TRUSTED_ORIGINS: optional,
+  RATE_LIMIT_DISABLED: optional,
+
+  AI_TEXT_PROVIDER: optional,
+  AI_TEXT_API_KEY: optional,
+  AI_TEXT_MODEL: optional,
+  AI_ASSESSMENT_PROVIDER: optional,
+  AI_ASSESSMENT_API_KEY: optional,
+  AI_ASSESSMENT_MODEL: optional,
+  AI_VOICE_PROVIDER: optional,
+  AI_VOICE_API_KEY: optional,
+  AI_VOICE_MODEL: optional,
+  AI_VOICE_NAME: optional,
+
+  STRIPE_SECRET_KEY: optional,
+  STRIPE_WEBHOOK_SECRET: optional,
+  STRIPE_PRICE_PREMIUM_MONTHLY: optional,
+  PREMIUM_PRICE_DISPLAY: optional,
+
+  TRANSCRIPT_RETENTION_DAYS: z.coerce.number().int().min(1).max(3650).default(180),
+  TRANSCRIPT_RETENTION_MAX_DAYS: z.coerce.number().int().min(1).max(3650).default(365),
+
+  SMTP_URL: optional,
+  EMAIL_FROM: optional,
+});
+
+export type ServerEnv = z.infer<typeof EnvSchema>;
+
+let cached: ServerEnv | null = null;
+
+/** Lazily parsed so `next build` does not require runtime secrets. */
+export function env(): ServerEnv {
+  if (cached) return cached;
+  const parsed = EnvSchema.safeParse(process.env);
+  if (!parsed.success) {
+    const fields = parsed.error.issues.map((i) => i.path.join(".")).join(", ");
+    throw new Error(`Invalid server environment configuration: ${fields}`);
+  }
+  cached = parsed.data;
+  return cached;
+}
+
+export function planLimits() {
+  return resolvePlanLimits(process.env);
+}
+
+export function isStripeConfigured() {
+  const e = env();
+  return !!(e.STRIPE_SECRET_KEY && e.STRIPE_PRICE_PREMIUM_MONTHLY);
+}

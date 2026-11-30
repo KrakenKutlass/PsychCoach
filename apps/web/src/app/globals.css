@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+/* Design tokens mirrored from packages/ui/src/index.ts */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Source Serif 4 Variable", ui-serif, Georgia, serif;
+
+  --color-navy-950: #0b1220;
+  --color-navy-900: #111a2e;
+  --color-navy-800: #1a2540;
+  --color-navy-700: #26324f;
+  --color-slate-500: #64708a;
+  --color-slate-400: #8b95ab;
+  --color-lavender-500: #8b7fd1;
+  --color-lavender-600: #6f62bd;
+  --color-lavender-400: #a79de0;
+  --color-lavender-100: #ece9fb;
+  --color-blue-500: #5b7fc4;
+  --color-blue-700: #3d5f9f;
+  --color-blue-100: #e4ebf8;
+  --color-teal-700: #246b65;
+  --color-teal-600: #2f8a83;
+  --color-teal-500: #3a9d95;
+  --color-teal-100: #dff1ee;
+  --color-sand-50: #fbf9f5;
+  --color-sand-100: #f5f1ea;
+  --color-sand-200: #ebe4d8;
+  --color-sand-300: #ddd3c3;
+  --color-ink-900: #1c2333;
+  --color-ink-700: #3b4458;
+  --color-ink-500: #5d6678;
+  --color-amber-700: #8a560d;
+  --color-amber-100: #fbf0dc;
+  --color-rose-700: #963a4b;
+  --color-rose-100: #f9e3e7;
+
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+  --shadow-soft: 0 1px 2px rgb(17 26 46 / 0.04), 0 8px 24px -12px rgb(17 26 46 / 0.12);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-sand-50 text-ink-900 font-sans antialiased;
+  }
+  h1, h2, h3 {
+    @apply text-ink-900;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-lavender-500);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  ::selection {
+    background: var(--color-lavender-100);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes pc-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+.pc-typing span {
+  animation: pc-pulse 1.2s ease-in-out infinite;
+}
+.pc-typing span:nth-child(2) { animation-delay: 0.2s; }
+.pc-typing span:nth-child(3) { animation-delay: 0.4s; }

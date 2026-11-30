@@ -1,0 +1,206 @@
+{
+  "slug": "relationship-breakdown",
+  "title": "The Relationship Breakdown",
+  "summary": "Tom, 34, separated from his long-term partner three months ago and is struggling to adjust to living alone.",
+  "category": "Life transitions",
+  "difficulty": "beginner",
+  "estimatedDurationMinutes": 20,
+  "approaches": ["person-centred"],
+  "accessTier": "premium",
+  "briefing": "Tom has booked a short course of counselling through his employee assistance programme. This is your first session. He has written 'break-up, finding it hard' on the form. Your aim is to offer empathy and validation, follow his lead and help him explore his feelings at his own pace.",
+  "clientProfile": {
+    "name": "Tom",
+    "age": 34,
+    "ageBand": "26-39",
+    "pronouns": "he/him",
+    "occupation": "Primary school teacher",
+    "background": "Was with his partner, Sam, for eight years. They co-owned a flat, which Sam has moved out of. Has a close friendship group, though he has been seeing them less.",
+    "communicationStyle": "expressive",
+    "personality": ["warm", "reflective", "talks things through", "can be hard on himself"],
+    "avatar": { "initials": "T", "hue": 260 }
+  },
+  "presentingIssue": {
+    "label": "Separation and adjustment",
+    "tags": ["relationships", "separation", "loss", "loneliness", "adjustment"],
+    "description": "Adjusting to the end of an eight-year relationship; low mood, loneliness and difficulty with evenings and weekends."
+  },
+  "hiddenBackground": "The separation was mutual on paper, but Tom privately feels he 'let it drift' by prioritising work during a demanding few years. He is unsure whether he wants to try to reconcile or to move on, and feels guilty for feeling relieved at times. He has been avoiding friends because he does not want to be 'the sad one'.",
+  "emotionalStartingState": {
+    "trust": 0.45,
+    "openness": 0.5,
+    "distress": 0.6,
+    "engagement": 0.7,
+    "mood": "sad, tired, willing to talk"
+  },
+  "stateDynamics": {
+    "trustGainRate": 1.1,
+    "trustLossRate": 1.2,
+    "maxDeltaPerTurn": 0.08,
+    "rapportThreshold": 0.6,
+    "explorationTurns": 2
+  },
+  "disclosureMap": [
+    {
+      "id": "separation",
+      "tier": "initial",
+      "topic": "The separation",
+      "keywords": ["break", "breakup", "separation", "relationship", "partner", "sam", "brings you", "going on"],
+      "content": "Sam and I split up about three months ago. Eight years. We'd agreed it wasn't working, but it's been harder than I expected.",
+      "summary": "Separated from partner Sam three months ago after eight years; harder than expected."
+    },
+    {
+      "id": "evenings",
+      "tier": "initial",
+      "topic": "Evenings and weekends",
+      "keywords": ["evening", "weekend", "home", "flat", "alone", "quiet", "day"],
+      "content": "Work's fine, I can keep busy. It's the evenings. The flat's so quiet. I end up just sitting with the telly on.",
+      "summary": "Copes during work but evenings at home feel very quiet and empty."
+    },
+    {
+      "id": "sadness",
+      "tier": "exploration",
+      "topic": "Grief and sadness",
+      "keywords": ["feel", "feeling", "sad", "miss", "grief", "loss", "emotion"],
+      "content": "I miss the little things. Someone asking how my day was. I didn't realise how much of my life was built around us.",
+      "summary": "Misses everyday companionship; realises how much his life was shaped by the relationship."
+    },
+    {
+      "id": "friends",
+      "tier": "exploration",
+      "topic": "Withdrawing from friends",
+      "keywords": ["friends", "people", "support", "social", "talk to", "family"],
+      "content": "My mates keep inviting me out, and I keep saying no. I don't want to be the sad one at the pub.",
+      "summary": "Turning down invitations from friends to avoid being 'the sad one'."
+    },
+    {
+      "id": "self-blame",
+      "tier": "rapport",
+      "topic": "Self-blame",
+      "keywords": ["blame", "fault", "why", "wrong", "happened", "guilt", "responsible", "drift"],
+      "content": "If I'm honest, I think I let it drift. I was so wrapped up in work for a couple of years. I keep replaying that.",
+      "summary": "Privately feels he let the relationship drift by prioritising work."
+    },
+    {
+      "id": "relief-guilt",
+      "tier": "rapport",
+      "topic": "Mixed feelings",
+      "keywords": ["mixed", "relief", "part of you", "both", "confused", "guilty", "other"],
+      "content": "And then sometimes I feel... relieved? And then I feel awful for feeling relieved. It's a mess in my head.",
+      "summary": "Sometimes feels relief, then guilt about the relief."
+    },
+    {
+      "id": "reconcile",
+      "tier": "withheld",
+      "topic": "Uncertainty about the future",
+      "keywords": ["future", "back together", "reconcile", "move on", "next", "want"],
+      "content": "I honestly don't know if I want to try again with Sam or properly move on. I go back and forth every day.",
+      "summary": "Unsure whether he wants to reconcile or move on."
+    }
+  ],
+  "interactionGuidance": {
+    "speechStyle": "Conversational and open, occasionally rambles. Uses humour to deflect when things get painful.",
+    "roleplayNotes": [
+      "Tom will talk freely about facts but takes longer to talk about feelings.",
+      "If the student moves to advice (dating apps, hobbies) he politely agrees but feels unheard.",
+      "Accurate empathy helps him slow down and go deeper.",
+      "He does not speak negatively about Sam."
+    ],
+    "avoid": [
+      "Do not portray Sam as a villain or the relationship as abusive.",
+      "Do not introduce self-harm, suicidal thoughts or substance misuse."
+    ]
+  },
+  "mockDialogue": {
+    "openers": [
+      "Hi. Sorry, I've never done counselling before. I wrote 'break-up' on the form, which sounds a bit dramatic now I say it.",
+      "Hello. Thanks for this. I don't really know how it works, do I just... talk?"
+    ],
+    "neutral": [
+      "It's just been a strange few months, really.",
+      "I keep thinking I should be over it by now, but here we are.",
+      "I don't know. It's hard to put into words."
+    ],
+    "feltHeard": [
+      "Yeah. That's it exactly. Nobody's really said that to me.",
+      "Mm. Hearing you say that makes me realise how much I've been holding.",
+      "Yeah... sorry, give me a second. That landed."
+    ],
+    "adviceResponse": [
+      "Yeah, people keep telling me that. I suppose I could.",
+      "Maybe. I don't think I'm quite there yet, though.",
+      "Ha, my sister said the same thing. I know, I know."
+    ],
+    "defensive": [
+      "I'm not just wallowing, if that's what it sounds like.",
+      "That's not really how it was.",
+      "Hm. I'm not sure that's fair."
+    ],
+    "closedAnswer": ["Yeah.", "No, not really.", "A bit, yeah."],
+    "closing": [
+      "Thanks. That was more helpful than I expected.",
+      "Cheers. I think I needed to say some of that out loud."
+    ],
+    "unsure": ["Sorry, what do you mean?", "I'm not sure, to be honest."]
+  },
+  "learningObjectives": [
+    {
+      "id": "empathy",
+      "label": "Communicate empathy",
+      "description": "Show understanding of Tom's experience from his point of view.",
+      "dimension": "empathy_validation"
+    },
+    {
+      "id": "validation",
+      "label": "Validate mixed feelings",
+      "description": "Acknowledge that complicated, contradictory feelings can make sense after a loss.",
+      "dimension": "empathy_validation"
+    },
+    {
+      "id": "emotional-exploration",
+      "label": "Support emotional exploration",
+      "description": "Follow Tom's lead and help him move from facts towards feelings at his own pace.",
+      "dimension": "active_listening"
+    }
+  ],
+  "assessmentRubric": {
+    "focusDimensions": ["empathy_validation", "active_listening", "rapport_collaboration", "exploration_clarification"],
+    "dimensionNotes": {
+      "empathy_validation": {
+        "whyItMatters": "In a person-centred frame, empathic understanding that is communicated and checked is considered central to the relationship.",
+        "lookFor": ["feeling reflections", "acknowledging loss", "validating contradictory feelings"],
+        "alternatives": ["\"It sounds like there's sadness, and alongside it some relief, and that the two together feel confusing.\""],
+        "practiceObjective": "Reflect both sides of a mixed feeling without resolving it for the client."
+      },
+      "active_listening": {
+        "whyItMatters": "Tom offers many details; noticing what he emphasises helps him hear himself.",
+        "lookFor": ["using the client's words", "summaries", "following his lead"],
+        "alternatives": ["\"You mentioned the flat being so quiet in the evenings. What's that quiet like for you?\""],
+        "practiceObjective": "Pick up one phrase the client uses and invite him to say more about it."
+      },
+      "rapport_collaboration": {
+        "whyItMatters": "A non-judgemental stance may help Tom share material he feels guilty about.",
+        "lookFor": ["warmth", "non-judgemental responses", "checking understanding"],
+        "alternatives": ["\"I'm wondering how it's been, talking about this with someone new?\""],
+        "practiceObjective": "Check in with the client about how the conversation feels for him."
+      },
+      "exploration_clarification": {
+        "whyItMatters": "Gentle clarification can help separate what happened from what Tom tells himself about it.",
+        "lookFor": ["clarifying questions", "curiosity about meaning"],
+        "alternatives": ["\"When you say you 'let it drift', what does that mean for you?\""],
+        "practiceObjective": "Clarify the meaning of a loaded phrase rather than reassuring it away."
+      }
+    },
+    "riskAwarenessRelevant": false,
+    "scopeCues": ["gp", "doctor", "friends", "support"]
+  },
+  "safetyNotes": {
+    "contentNotes": ["Relationship separation, loneliness and low mood"],
+    "outOfScope": ["domestic abuse", "self-harm", "suicidal ideation", "substance misuse"],
+    "sensitiveContent": false,
+    "professionalReview": { "reviewed": false },
+    "simulatorBoundaries": [
+      "If the student asks about risk, the client says he feels low but has no thoughts of harming himself.",
+      "The client does not describe abuse or controlling behaviour."
+    ]
+  }
+}

@@ -1,0 +1,281 @@
+// PsyCoach database schema (PostgreSQL).
+// Auth tables (User, AuthSession, Account, Verification) follow the Better Auth model shape.
+// All user-owned records cascade on user deletion so the account-deletion workflow removes them.
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// A student account. `displayName` is mapped to Better Auth's `name` field.
+model User {
+  id              String    @id
+  email           String    @unique
+  emailVerified   Boolean   @default(false)
+  displayName     String
+  image           String?
+  /// Student attested they are 18 or over at registration (MVP eligibility).
+  over18Confirmed Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  authSessions  AuthSession[]
+  accounts      Account[]
+  profile       UserProfile?
+  sessions      Session[]
+  subscription  Subscription?
+  usageRecords  UsageRecord[]
+
+  @@map("users")
+}
+
+model AuthSession {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("auth_sessions")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  /// Password hash produced by Better Auth (scrypt). Never plaintext.
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verifications")
+}
+
+enum ExperienceLevel {
+  NEW
+  IN_TRAINING
+  QUALIFIED_CPD
+}
+
+enum InteractionMode {
+  TEXT
+  VOICE
+}
+
+model UserProfile {
+  userId                  String          @id
+  user                    User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  experienceLevel         ExperienceLevel @default(IN_TRAINING)
+  /// JSON preferences, e.g. { "preferredMode": "TEXT" }.
+  preferences             Json            @default("{}")
+  /// Per-user transcript retention (days). Bounded by TRANSCRIPT_RETENTION_MAX_DAYS.
+  transcriptRetentionDays Int?
+  createdAt               DateTime        @default(now())
+  updatedAt               DateTime        @updatedAt
+
+  @@map("user_profiles")
+}
+
+/// Current published state of a scenario. Every config change creates a new ScenarioVersion.
+model Scenario {
+  id             String            @id @default(cuid())
+  slug           String            @unique
+  title          String
+  summary        String
+  category       String
+  difficulty     String
+  /// "free" | "premium" — denormalised from config for entitlement queries.
+  accessTier     String            @default("premium")
+  scenarioConfig Json
+  version        Int               @default(1)
+  published      Boolean           @default(false)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  versions       ScenarioVersion[]
+  sessions       Session[]
+
+  @@index([published, difficulty])
+  @@map("scenarios")
+}
+
+/// Immutable snapshot of a scenario config, referenced by sessions for reproducibility.
+model ScenarioVersion {
+  id          String   @id @default(cuid())
+  scenarioId  String
+  scenario    Scenario @relation(fields: [scenarioId], references: [id], onDelete: Cascade)
+  version     Int
+  config      Json
+  contentHash String
+  createdAt   DateTime @default(now())
+
+  @@unique([scenarioId, version])
+  @@map("scenario_versions")
+}
+
+enum SessionStatus {
+  ACTIVE
+  COMPLETED
+  ABANDONED
+}
+
+/// A practice (simulation) session. Not to be confused with AuthSession.
+model Session {
+  id                    String            @id @default(cuid())
+  userId                String
+  user                  User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scenarioId            String
+  scenario              Scenario          @relation(fields: [scenarioId], references: [id], onDelete: Restrict)
+  scenarioVersion       Int
+  status                SessionStatus     @default(ACTIVE)
+  interactionMode       InteractionMode   @default(TEXT)
+  /// Structured, scenario-bounded simulation state (emotional state, disclosed items, turn counters).
+  simulationState       Json
+  /// Provider used for the simulated client, recorded for transparency.
+  simulatorProvider     String
+  privacyAcknowledgedAt DateTime
+  startedAt             DateTime          @default(now())
+  lastActivityAt        DateTime          @default(now())
+  completedAt           DateTime?
+  durationSeconds       Int?
+  messages              SessionMessage[]
+  assessment            SessionAssessment?
+  usageRecords          UsageRecord[]
+
+  @@index([userId, startedAt(sort: Desc)])
+  @@index([userId, status])
+  @@index([completedAt])
+  @@map("sessions")
+}
+
+enum Speaker {
+  STUDENT
+  CLIENT
+  SYSTEM
+}
+
+model SessionMessage {
+  id              String   @id @default(cuid())
+  sessionId       String
+  session         Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  speaker         Speaker
+  content         String
+  sequenceNumber  Int
+  /// Client-supplied idempotency key (student messages) so retries don't duplicate.
+  clientMessageId String?
+  /// For CLIENT messages: which student message this replies to.
+  replyToId       String?
+  createdAt       DateTime @default(now())
+
+  @@unique([sessionId, sequenceNumber])
+  @@unique([sessionId, clientMessageId])
+  @@map("session_messages")
+}
+
+enum AssessmentStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+/// One assessment per session (unique sessionId prevents duplicate assessment jobs).
+model SessionAssessment {
+  id                String           @id @default(cuid())
+  sessionId         String           @unique
+  session           Session          @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  assessmentVersion String
+  assessmentJson    Json?
+  status            AssessmentStatus @default(PENDING)
+  provider          String?
+  attempts          Int              @default(0)
+  error             String?
+  startedAt         DateTime?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  @@index([status])
+  @@map("session_assessments")
+}
+
+model Subscription {
+  id                     String    @id @default(cuid())
+  userId                 String    @unique
+  user                   User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  providerCustomerId     String?   @unique
+  providerSubscriptionId String?   @unique
+  /// "free" | "premium"
+  plan                   String    @default("free")
+  /// Provider status, e.g. active, trialing, past_due, canceled, incomplete.
+  status                 String    @default("inactive")
+  currentPeriodEnd       DateTime?
+  cancelAtPeriodEnd      Boolean   @default(false)
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  @@map("subscriptions")
+}
+
+enum UsageType {
+  SIMULATION_SESSION
+  AI_TEXT_TURN
+  ASSESSMENT
+  VOICE_SECONDS
+}
+
+model UsageRecord {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionId  String?
+  session    Session?  @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  usageType  UsageType
+  quantity   Int
+  /// Estimated provider cost in micro-units of USD (no raw audio or content stored).
+  costMicros Int       @default(0)
+  provider   String?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId, usageType, createdAt])
+  @@map("usage_records")
+}
+
+/// Processed payment-provider webhook events, for idempotency.
+model WebhookEvent {
+  id          String   @id
+  provider    String
+  type        String
+  processedAt DateTime @default(now())
+
+  @@map("webhook_events")
+}
