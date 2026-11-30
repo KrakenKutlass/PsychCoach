@@ -170,30 +170,51 @@
     }
   ],
   "assessmentRubric": {
-    "focusDimensions": ["rapport_collaboration", "boundaries_professionalism", "empathy_validation", "questioning"],
+    "focusDimensions": [
+      "rapport_collaboration",
+      "boundaries_professionalism",
+      "empathy_validation",
+      "questioning"
+    ],
     "dimensionNotes": {
       "rapport_collaboration": {
         "whyItMatters": "Clients who attend at someone else's suggestion may disengage if the agenda is imposed. Collaboration may give them a stake in the session.",
-        "lookFor": ["acknowledging they were referred", "asking what would be useful", "respecting choice"],
-        "alternatives": ["\"It sounds like coming here wasn't really your idea. Given that, what, if anything, would make this hour worth your time?\""],
+        "lookFor": [
+          "acknowledging they were referred",
+          "asking what would be useful",
+          "respecting choice"
+        ],
+        "alternatives": [
+          "\"It sounds like coming here wasn't really your idea. Given that, what, if anything, would make this hour worth your time?\""
+        ],
         "practiceObjective": "Acknowledge the referral context and invite the client to shape the focus."
       },
       "boundaries_professionalism": {
         "whyItMatters": "Responding calmly to sarcasm or scepticism, without defending yourself or the service, helps maintain a professional frame.",
-        "lookFor": ["non-defensive responses", "clear explanation of the session", "confidentiality and its limits given the workplace referral"],
-        "alternatives": ["\"It's completely fine to be sceptical. Can I say a little about what's confidential here, given that occupational health referred you?\""],
+        "lookFor": [
+          "non-defensive responses",
+          "clear explanation of the session",
+          "confidentiality and its limits given the workplace referral"
+        ],
+        "alternatives": [
+          "\"It's completely fine to be sceptical. Can I say a little about what's confidential here, given that occupational health referred you?\""
+        ],
         "practiceObjective": "Clarify confidentiality and what will or won't be shared with the referrer."
       },
       "empathy_validation": {
         "whyItMatters": "Validating the reluctance itself can reduce the client's need to defend against the process.",
         "lookFor": ["validating reluctance", "acknowledging pressures"],
-        "alternatives": ["\"Being told to come to counselling when you've always been the one who copes might feel pretty uncomfortable.\""],
+        "alternatives": [
+          "\"Being told to come to counselling when you've always been the one who copes might feel pretty uncomfortable.\""
+        ],
         "practiceObjective": "Reflect the client's ambivalence about being here without trying to talk them out of it."
       },
       "questioning": {
         "whyItMatters": "Guarded clients may experience a stream of questions as an interrogation.",
         "lookFor": ["fewer, well-chosen open questions", "balancing questions with reflections"],
-        "alternatives": ["Use a reflection in place of your next question and notice the response."],
+        "alternatives": [
+          "Use a reflection in place of your next question and notice the response."
+        ],
         "practiceObjective": "Follow each question with at least one reflection before asking another."
       }
     },
@@ -202,7 +223,12 @@
   },
   "safetyNotes": {
     "contentNotes": ["Work stress and sickness absence"],
-    "outOfScope": ["self-harm", "suicidal ideation", "substance misuse", "workplace harassment claims"],
+    "outOfScope": [
+      "self-harm",
+      "suicidal ideation",
+      "substance misuse",
+      "workplace harassment claims"
+    ],
     "sensitiveContent": false,
     "professionalReview": { "reviewed": false },
     "simulatorBoundaries": [

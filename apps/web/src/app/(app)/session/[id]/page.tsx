@@ -23,7 +23,10 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
     <AppShell user={user} wide>
       <SessionRoom
         initial={session}
-        scenario={{ briefing: config.briefing, objectives: config.learningObjectives.map((o) => ({ id: o.id, label: o.label })) }}
+        scenario={{
+          briefing: config.briefing,
+          objectives: config.learningObjectives.map((o) => ({ id: o.id, label: o.label })),
+        }}
       />
     </AppShell>
   );

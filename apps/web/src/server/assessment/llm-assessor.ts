@@ -71,7 +71,8 @@ export function buildAssessorPrompt(config: ScenarioConfig): string {
     `Risk/scope awareness relevant: ${rubric.riskAwarenessRelevant ? "yes" : "only if raised"}.`,
     "Rubric notes:",
     ...Object.entries(rubric.dimensionNotes).map(
-      ([k, v]) => `- ${k}: why it matters: ${v.whyItMatters}; look for: ${v.lookFor.join(", ")}; example alternatives: ${v.alternatives.join(" | ")}`,
+      ([k, v]) =>
+        `- ${k}: why it matters: ${v.whyItMatters}; look for: ${v.lookFor.join(", ")}; example alternatives: ${v.alternatives.join(" | ")}`,
     ),
     `Client background (revealed for debrief only): ${config.hiddenBackground}`,
     "",
@@ -84,7 +85,10 @@ export function buildAssessorPrompt(config: ScenarioConfig): string {
 export function formatTranscript(transcript: TranscriptMessageRef[]): string {
   return transcript
     .filter((m) => m.speaker !== "SYSTEM")
-    .map((m) => `[messageId=${m.id} seq=${m.sequenceNumber} speaker=${m.speaker === "STUDENT" ? "student" : "client"}] ${m.content}`)
+    .map(
+      (m) =>
+        `[messageId=${m.id} seq=${m.sequenceNumber} speaker=${m.speaker === "STUDENT" ? "student" : "client"}] ${m.content}`,
+    )
     .join("\n");
 }
 
@@ -95,7 +99,11 @@ export interface LlmAssessmentResult {
 }
 
 /** Throws if the model output can't be validated; caller decides the fallback. */
-export async function llmAssess(provider: TextProvider, config: ScenarioConfig, transcript: TranscriptMessageRef[]): Promise<LlmAssessmentResult> {
+export async function llmAssess(
+  provider: TextProvider,
+  config: ScenarioConfig,
+  transcript: TranscriptMessageRef[],
+): Promise<LlmAssessmentResult> {
   const result = await provider.complete({
     system: buildAssessorPrompt(config),
     messages: [{ role: "user", content: `Transcript:\n${formatTranscript(transcript)}` }],

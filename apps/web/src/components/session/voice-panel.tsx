@@ -20,7 +20,13 @@ type VoiceState =
  * Live voice via the provider's realtime WebRTC API, using a short-lived credential issued by our
  * backend. Raw audio flows browser <-> provider only; PsyCoach stores text transcripts, never audio.
  */
-export function VoicePanel({ sessionId, onTranscript }: { sessionId: string; onTranscript: (m: MessageDTO[]) => void }) {
+export function VoicePanel({
+  sessionId,
+  onTranscript,
+}: {
+  sessionId: string;
+  onTranscript: (m: MessageDTO[]) => void;
+}) {
   const [state, setState] = useState<VoiceState>({ kind: "idle" });
   const [disclosure, setDisclosure] = useState<string | null>(null);
   const pc = useRef<RTCPeerConnection | null>(null);
@@ -35,7 +41,9 @@ export function VoicePanel({ sessionId, onTranscript }: { sessionId: string; onT
     try {
       const res = await api<{ messages: MessageDTO[] }>(`/api/sessions/${sessionId}/transcript`, {
         method: "POST",
-        json: { entries: [{ speaker, content: content.trim(), clientMessageId: newClientMessageId() }] },
+        json: {
+          entries: [{ speaker, content: content.trim(), clientMessageId: newClientMessageId() }],
+        },
       });
       onTranscript(res.messages);
     } catch {
@@ -47,7 +55,10 @@ export function VoicePanel({ sessionId, onTranscript }: { sessionId: string; onT
     setState({ kind: "requesting" });
     let cred: VoiceSessionResponse;
     try {
-      cred = await api<VoiceSessionResponse>("/api/voice/session", { method: "POST", json: { sessionId } });
+      cred = await api<VoiceSessionResponse>("/api/voice/session", {
+        method: "POST",
+        json: { sessionId },
+      });
     } catch (e) {
       setState({ kind: "error", message: (e as Error).message });
       return;
@@ -77,15 +88,20 @@ export function VoicePanel({ sessionId, onTranscript }: { sessionId: string; onT
       channel.onmessage = (ev) => {
         try {
           const event = JSON.parse(ev.data as string) as { type: string; transcript?: string };
-          if (event.type === "conversation.item.input_audio_transcription.completed") void persist("STUDENT", event.transcript ?? "");
-          if (event.type === "response.output_audio_transcript.done") void persist("CLIENT", event.transcript ?? "");
+          if (event.type === "conversation.item.input_audio_transcription.completed")
+            void persist("STUDENT", event.transcript ?? "");
+          if (event.type === "response.output_audio_transcript.done")
+            void persist("CLIENT", event.transcript ?? "");
         } catch {
           /* ignore malformed events */
         }
       };
       peer.onconnectionstatechange = () => {
         if (peer.connectionState === "failed" || peer.connectionState === "disconnected") {
-          setState({ kind: "error", message: "The voice connection was lost. You can reconnect or continue by text." });
+          setState({
+            kind: "error",
+            message: "The voice connection was lost. You can reconnect or continue by text.",
+          });
           void stop(false);
         }
       };
@@ -94,7 +110,10 @@ export function VoicePanel({ sessionId, onTranscript }: { sessionId: string; onT
       const res = await fetch(`${cred.connectUrl}?model=${encodeURIComponent(cred.model)}`, {
         method: "POST",
         body: offer.sdp,
-        headers: { Authorization: `Bearer ${cred.clientSecret}`, "Content-Type": "application/sdp" },
+        headers: {
+          Authorization: `Bearer ${cred.clientSecret}`,
+          "Content-Type": "application/sdp",
+        },
       });
       if (!res.ok) throw new Error(`Provider rejected the connection (${res.status})`);
       await peer.setRemoteDescription({ type: "answer", sdp: await res.text() });
@@ -102,7 +121,10 @@ export function VoicePanel({ sessionId, onTranscript }: { sessionId: string; onT
       setState({ kind: "connected", muted: false });
     } catch (e) {
       await stop(false);
-      setState({ kind: "error", message: `Couldn't connect to the voice provider. ${(e as Error).message}. Text mode still works.` });
+      setState({
+        kind: "error",
+        message: `Couldn't connect to the voice provider. ${(e as Error).message}. Text mode still works.`,
+      });
     }
   }
 
@@ -114,7 +136,9 @@ export function VoicePanel({ sessionId, onTranscript }: { sessionId: string; onT
     if (startedAt.current) {
       const seconds = Math.max(1, Math.round((Date.now() - startedAt.current) / 1000));
       startedAt.current = null;
-      await api("/api/voice/usage", { method: "POST", json: { sessionId, seconds } }).catch(() => undefined);
+      await api("/api/voice/usage", { method: "POST", json: { sessionId, seconds } }).catch(
+        () => undefined,
+      );
     }
     if (resetState) setState({ kind: "idle" });
   }
@@ -126,35 +150,54 @@ export function VoicePanel({ sessionId, onTranscript }: { sessionId: string; onT
   }
 
   return (
-    <section aria-label="Voice practice" className="mt-3 rounded-2xl border border-sand-200 bg-white p-4">
+    <section
+      aria-label="Voice practice"
+      className="mt-3 rounded-2xl border border-sand-200 bg-white p-4"
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="flex items-center gap-2 text-sm font-medium" role="status">
-          <span className={`inline-block size-2.5 rounded-full ${state.kind === "connected" ? "bg-teal-500" : state.kind === "connecting" || state.kind === "requesting" ? "bg-amber-700" : "bg-sand-300"}`} aria-hidden />
+          <span
+            className={`inline-block size-2.5 rounded-full ${state.kind === "connected" ? "bg-teal-500" : state.kind === "connecting" || state.kind === "requesting" ? "bg-amber-700" : "bg-sand-300"}`}
+            aria-hidden
+          />
           Voice:{" "}
-          {{
-            idle: "not connected",
-            explain: "not connected",
-            requesting: "checking availability…",
-            unavailable: "unavailable",
-            denied: "microphone blocked",
-            connecting: "connecting…",
-            connected: state.kind === "connected" && state.muted ? "connected (muted)" : "connected — listening",
-            error: "disconnected",
-          }[state.kind]}
+          {
+            {
+              idle: "not connected",
+              explain: "not connected",
+              requesting: "checking availability…",
+              unavailable: "unavailable",
+              denied: "microphone blocked",
+              connecting: "connecting…",
+              connected:
+                state.kind === "connected" && state.muted
+                  ? "connected (muted)"
+                  : "connected — listening",
+              error: "disconnected",
+            }[state.kind]
+          }
         </p>
         <div className="flex gap-2">
           {state.kind === "connected" ? (
             <>
               <Button variant="secondary" size="sm" onClick={toggleMute} aria-pressed={state.muted}>
-                {state.muted ? <MicOff aria-hidden className="size-4" /> : <Mic aria-hidden className="size-4" />} {state.muted ? "Unmute" : "Mute"}
+                {state.muted ? (
+                  <MicOff aria-hidden className="size-4" />
+                ) : (
+                  <Mic aria-hidden className="size-4" />
+                )}{" "}
+                {state.muted ? "Unmute" : "Mute"}
               </Button>
-              <Button variant="secondary" size="sm" onClick={() => void stop()}><PhoneOff aria-hidden className="size-4" /> Stop voice</Button>
+              <Button variant="secondary" size="sm" onClick={() => void stop()}>
+                <PhoneOff aria-hidden className="size-4" /> Stop voice
+              </Button>
             </>
           ) : (
             state.kind !== "connecting" &&
             state.kind !== "requesting" && (
               <Button size="sm" onClick={() => setState({ kind: "explain" })}>
-                <Mic aria-hidden className="size-4" /> {state.kind === "error" ? "Reconnect voice" : "Start voice"}
+                <Mic aria-hidden className="size-4" />{" "}
+                {state.kind === "error" ? "Reconnect voice" : "Start voice"}
               </Button>
             )
           )}
@@ -163,24 +206,40 @@ export function VoicePanel({ sessionId, onTranscript }: { sessionId: string; onT
       {state.kind === "explain" && (
         <div className="mt-3 space-y-3 text-sm">
           <Notice title="Microphone permission">
-            PsyCoach will ask your browser for microphone access so you can speak with the fictional client. Audio is streamed to a third-party AI
-            voice provider for real-time processing and is not recorded by PsyCoach; only the text transcript is saved. You can stop at any time and
-            continue by text.
+            PsyCoach will ask your browser for microphone access so you can speak with the fictional
+            client. Audio is streamed to a third-party AI voice provider for real-time processing
+            and is not recorded by PsyCoach; only the text transcript is saved. You can stop at any
+            time and continue by text.
           </Notice>
           <div className="flex gap-2">
-            <Button size="sm" onClick={() => void start()}>Allow microphone and connect</Button>
-            <Button size="sm" variant="ghost" onClick={() => setState({ kind: "idle" })}>Not now</Button>
+            <Button size="sm" onClick={() => void start()}>
+              Allow microphone and connect
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => setState({ kind: "idle" })}>
+              Not now
+            </Button>
           </div>
         </div>
       )}
-      {state.kind === "unavailable" && <Notice className="mt-3" title="Voice unavailable">{state.message}</Notice>}
-      {state.kind === "denied" && (
-        <Notice tone="warning" className="mt-3" title="Microphone access was blocked">
-          <ShieldAlert aria-hidden className="mr-1 inline size-4" /> Allow microphone access in your browser&apos;s site settings, then try again. Text mode remains available below.
+      {state.kind === "unavailable" && (
+        <Notice className="mt-3" title="Voice unavailable">
+          {state.message}
         </Notice>
       )}
-      {state.kind === "error" && <Notice tone="warning" className="mt-3">{state.message}</Notice>}
-      {state.kind === "connected" && disclosure && <p className="mt-2 text-xs text-ink-500">{disclosure}</p>}
+      {state.kind === "denied" && (
+        <Notice tone="warning" className="mt-3" title="Microphone access was blocked">
+          <ShieldAlert aria-hidden className="mr-1 inline size-4" /> Allow microphone access in your
+          browser&apos;s site settings, then try again. Text mode remains available below.
+        </Notice>
+      )}
+      {state.kind === "error" && (
+        <Notice tone="warning" className="mt-3">
+          {state.message}
+        </Notice>
+      )}
+      {state.kind === "connected" && disclosure && (
+        <p className="mt-2 text-xs text-ink-500">{disclosure}</p>
+      )}
     </section>
   );
 }

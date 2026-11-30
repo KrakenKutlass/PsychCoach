@@ -36,29 +36,30 @@ export const DEFAULT_PLAN_LIMITS: Record<PlanId, PlanLimits> = {
   },
 };
 
-export const PLAN_MARKETING: Record<PlanId, { name: string; tagline: string; features: string[] }> = {
-  free: {
-    name: "Free",
-    tagline: "Try a guided introductory practice session.",
-    features: [
-      "Introductory scenario",
-      "Limited monthly text sessions",
-      "Basic educational feedback",
-      "Session history",
-    ],
-  },
-  premium: {
-    name: "Premium",
-    tagline: "The full scenario library and detailed reflective feedback.",
-    features: [
-      "All published scenarios, including advanced",
-      "Expanded monthly sessions",
-      "Voice practice allowance (where configured)",
-      "Detailed evidence-linked reports",
-      "Progress trends across sessions",
-    ],
-  },
-};
+export const PLAN_MARKETING: Record<PlanId, { name: string; tagline: string; features: string[] }> =
+  {
+    free: {
+      name: "Free",
+      tagline: "Try a guided introductory practice session.",
+      features: [
+        "Introductory scenario",
+        "Limited monthly text sessions",
+        "Basic educational feedback",
+        "Session history",
+      ],
+    },
+    premium: {
+      name: "Premium",
+      tagline: "The full scenario library and detailed reflective feedback.",
+      features: [
+        "All published scenarios, including advanced",
+        "Expanded monthly sessions",
+        "Voice practice allowance (where configured)",
+        "Detailed evidence-linked reports",
+        "Progress trends across sessions",
+      ],
+    },
+  };
 
 const intFromEnv = (value: string | undefined, fallback: number) => {
   if (value === undefined || value.trim() === "") return fallback;

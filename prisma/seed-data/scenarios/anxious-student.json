@@ -76,7 +76,15 @@
       "id": "automatic-thoughts",
       "tier": "exploration",
       "topic": "Thoughts when anxiety peaks",
-      "keywords": ["thought", "thoughts", "think", "mind", "tell yourself", "goes through", "worst"],
+      "keywords": [
+        "thought",
+        "thoughts",
+        "think",
+        "mind",
+        "tell yourself",
+        "goes through",
+        "worst"
+      ],
       "content": "I keep thinking, 'I'm going to go blank and fail, and everyone will realise I shouldn't be here.'",
       "summary": "Thoughts of going blank, failing and being exposed as not belonging."
     },
@@ -92,7 +100,16 @@
       "id": "avoiding-peers",
       "tier": "rapport",
       "topic": "Avoiding study groups",
-      "keywords": ["friends", "flatmates", "others", "people", "group", "course mates", "support", "alone"],
+      "keywords": [
+        "friends",
+        "flatmates",
+        "others",
+        "people",
+        "group",
+        "course mates",
+        "support",
+        "alone"
+      ],
       "content": "I've stopped going to the revision group. I'm worried they'll see how far behind I am. So I just say I'm busy.",
       "summary": "Avoids revision group for fear of others seeing she is behind."
     },
@@ -149,10 +166,7 @@
       "Thanks. I think it helped to talk about it, actually.",
       "Okay. Thank you for listening. I feel a bit lighter."
     ],
-    "unsure": [
-      "Sorry, which bit do you mean?",
-      "I'm not sure I know how to answer that."
-    ]
+    "unsure": ["Sorry, which bit do you mean?", "I'm not sure I know how to answer that."]
   },
   "learningObjectives": [
     {
@@ -175,12 +189,23 @@
     }
   ],
   "assessmentRubric": {
-    "focusDimensions": ["rapport_collaboration", "questioning", "exploration_clarification", "empathy_validation"],
+    "focusDimensions": [
+      "rapport_collaboration",
+      "questioning",
+      "exploration_clarification",
+      "empathy_validation"
+    ],
     "dimensionNotes": {
       "rapport_collaboration": {
         "whyItMatters": "Hesitant clients often test whether it is safe to share. A warm, unhurried opening may make later exploration possible.",
-        "lookFor": ["welcoming introduction", "checking what she would like from the session", "pace that follows the client"],
-        "alternatives": ["\"Before we start, it might help to say a bit about how these sessions work. What would make today feel useful for you?\""],
+        "lookFor": [
+          "welcoming introduction",
+          "checking what she would like from the session",
+          "pace that follows the client"
+        ],
+        "alternatives": [
+          "\"Before we start, it might help to say a bit about how these sessions work. What would make today feel useful for you?\""
+        ],
         "practiceObjective": "Open with a brief contract and ask what the client hopes to get from the session."
       },
       "questioning": {
@@ -191,19 +216,34 @@
       },
       "exploration_clarification": {
         "whyItMatters": "In a CBT-informed frame, understanding specific moments and the thoughts within them can help client and practitioner make sense of anxiety together.",
-        "lookFor": ["asking about a specific recent moment", "curiosity about thoughts", "clarifying meaning"],
-        "alternatives": ["\"Could we slow down and look at one moment last week when the worry was strongest? What went through your mind?\""],
+        "lookFor": [
+          "asking about a specific recent moment",
+          "curiosity about thoughts",
+          "clarifying meaning"
+        ],
+        "alternatives": [
+          "\"Could we slow down and look at one moment last week when the worry was strongest? What went through your mind?\""
+        ],
         "practiceObjective": "Explore one specific recent situation, including what the client noticed in their thoughts and body."
       },
       "empathy_validation": {
         "whyItMatters": "Leah minimises her difficulties. Validation can help her feel her experience is worth talking about.",
         "lookFor": ["tentative feeling reflections", "acknowledging difficulty before reassurance"],
-        "alternatives": ["\"It sounds like this has been weighing on you for a while, even if part of you wonders whether it's 'big enough' to bring here.\""],
+        "alternatives": [
+          "\"It sounds like this has been weighing on you for a while, even if part of you wonders whether it's 'big enough' to bring here.\""
+        ],
         "practiceObjective": "Reflect a feeling tentatively before offering any reassurance."
       }
     },
     "riskAwarenessRelevant": false,
-    "scopeCues": ["gp", "doctor", "student support", "disability service", "mitigating", "extenuating"]
+    "scopeCues": [
+      "gp",
+      "doctor",
+      "student support",
+      "disability service",
+      "mitigating",
+      "extenuating"
+    ]
   },
   "safetyNotes": {
     "contentNotes": ["Exam-related anxiety and sleep difficulties"],

@@ -16,8 +16,10 @@ export function RegisterForm() {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     const password = String(form.get("password"));
-    if (form.get("over18") !== "on") return setError("PsyCoach is for adults. Please confirm you are 18 or over.");
-    if (form.get("terms") !== "on") return setError("Please confirm you understand PsyCoach is a training simulation.");
+    if (form.get("over18") !== "on")
+      return setError("PsyCoach is for adults. Please confirm you are 18 or over.");
+    if (form.get("terms") !== "on")
+      return setError("Please confirm you understand PsyCoach is a training simulation.");
     if (password.length < 10) return setError("Use a password of at least 10 characters.");
     setLoading(true);
     setError(null);
@@ -46,31 +48,73 @@ export function RegisterForm() {
     <form method="post" onSubmit={onSubmit} className="space-y-5" noValidate>
       {error && <Notice tone="warning">{error}</Notice>}
       <Field id="displayName" label="Display name" hint="How PsyCoach will greet you.">
-        <input id="displayName" name="displayName" required maxLength={60} autoComplete="nickname" className={inputClass} />
+        <input
+          id="displayName"
+          name="displayName"
+          required
+          maxLength={60}
+          autoComplete="nickname"
+          className={inputClass}
+        />
       </Field>
       <Field id="email" label="Email">
-        <input id="email" name="email" type="email" required autoComplete="email" className={inputClass} />
+        <input
+          id="email"
+          name="email"
+          type="email"
+          required
+          autoComplete="email"
+          className={inputClass}
+        />
       </Field>
       <Field id="password" label="Password" hint="At least 10 characters.">
-        <input id="password" name="password" type="password" required minLength={10} autoComplete="new-password" className={inputClass} aria-describedby="password-hint" />
+        <input
+          id="password"
+          name="password"
+          type="password"
+          required
+          minLength={10}
+          autoComplete="new-password"
+          className={inputClass}
+          aria-describedby="password-hint"
+        />
       </Field>
       <fieldset className="space-y-3 rounded-xl border border-sand-200 bg-sand-100/50 p-4 text-sm">
         <legend className="sr-only">Eligibility and acknowledgements</legend>
         <label className="flex gap-3">
-          <input type="checkbox" name="over18" className="mt-0.5 size-5 shrink-0 accent-lavender-600" required />
+          <input
+            type="checkbox"
+            name="over18"
+            className="mt-0.5 size-5 shrink-0 accent-lavender-600"
+            required
+          />
           <span>I confirm I am 18 or over.</span>
         </label>
         <label className="flex gap-3">
-          <input type="checkbox" name="terms" className="mt-0.5 size-5 shrink-0 accent-lavender-600" required />
+          <input
+            type="checkbox"
+            name="terms"
+            className="mt-0.5 size-5 shrink-0 accent-lavender-600"
+            required
+          />
           <span>
-            I understand PsyCoach is an educational simulation, not therapy or supervision. {NO_REAL_CLIENT_DATA_NOTICE}{" "}
-            <Link href="/privacy" className="text-lavender-600 underline">Privacy &amp; AI disclosure</Link>.
+            I understand PsyCoach is an educational simulation, not therapy or supervision.{" "}
+            {NO_REAL_CLIENT_DATA_NOTICE}{" "}
+            <Link href="/privacy" className="text-lavender-600 underline">
+              Privacy &amp; AI disclosure
+            </Link>
+            .
           </span>
         </label>
       </fieldset>
-      <Button type="submit" loading={loading} className="w-full">Create account</Button>
+      <Button type="submit" loading={loading} className="w-full">
+        Create account
+      </Button>
       <p className="text-center text-sm text-ink-500">
-        Already have an account? <Link href="/login" className="font-medium text-lavender-600 hover:underline">Sign in</Link>
+        Already have an account?{" "}
+        <Link href="/login" className="font-medium text-lavender-600 hover:underline">
+          Sign in
+        </Link>
       </p>
     </form>
   );

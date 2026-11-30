@@ -20,18 +20,30 @@ export async function api<T>(path: string, init?: RequestInit & { json?: unknown
   try {
     res = await fetch(path, {
       ...init,
-      headers: { ...(init?.json !== undefined ? { "content-type": "application/json" } : {}), ...(init?.headers ?? {}) },
+      headers: {
+        ...(init?.json !== undefined ? { "content-type": "application/json" } : {}),
+        ...(init?.headers ?? {}),
+      },
       body: init?.json !== undefined ? JSON.stringify(init.json) : init?.body,
       credentials: "same-origin",
     });
   } catch {
-    throw new ApiClientError(0, "network_error", "You appear to be offline. Check your connection and try again.");
+    throw new ApiClientError(
+      0,
+      "network_error",
+      "You appear to be offline. Check your connection and try again.",
+    );
   }
   const text = await res.text();
   const data = text ? JSON.parse(text) : null;
   if (!res.ok) {
     const err = data?.error ?? {};
-    throw new ApiClientError(res.status, err.code ?? "error", err.message ?? "Something went wrong.", err.details);
+    throw new ApiClientError(
+      res.status,
+      err.code ?? "error",
+      err.message ?? "Something went wrong.",
+      err.details,
+    );
   }
   return data as T;
 }

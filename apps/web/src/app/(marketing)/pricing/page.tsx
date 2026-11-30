@@ -16,7 +16,11 @@ export default function PricingPage() {
       id: "free" as const,
       price: "£0",
       cadence: "",
-      details: [`${limits.free.monthlySessions} practice sessions per month`, `Up to ${limits.free.maxStudentMessagesPerSession} messages per session`, "Text practice"],
+      details: [
+        `${limits.free.monthlySessions} practice sessions per month`,
+        `Up to ${limits.free.maxStudentMessagesPerSession} messages per session`,
+        "Text practice",
+      ],
       cta: { href: "/register", label: "Start free" },
     },
     {
@@ -26,7 +30,9 @@ export default function PricingPage() {
       details: [
         `${limits.premium.monthlySessions} practice sessions per month`,
         `Up to ${limits.premium.maxStudentMessagesPerSession} messages per session`,
-        limits.premium.monthlyVoiceMinutes > 0 ? `${limits.premium.monthlyVoiceMinutes} voice minutes per month (where available)` : "Text practice",
+        limits.premium.monthlyVoiceMinutes > 0
+          ? `${limits.premium.monthlyVoiceMinutes} voice minutes per month (where available)`
+          : "Text practice",
       ],
       cta: { href: "/billing", label: "Upgrade to Premium" },
     },
@@ -34,12 +40,18 @@ export default function PricingPage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6">
       <div className="mx-auto max-w-2xl text-center">
-        <h1 className="font-serif text-4xl font-semibold tracking-tight">Simple, individual plans</h1>
-        <p className="mt-3 text-ink-500">Start with an introductory scenario. Upgrade when you want the full library and detailed feedback.</p>
+        <h1 className="font-serif text-4xl font-semibold tracking-tight">
+          Simple, individual plans
+        </h1>
+        <p className="mt-3 text-ink-500">
+          Start with an introductory scenario. Upgrade when you want the full library and detailed
+          feedback.
+        </p>
       </div>
       {!billing && (
         <Notice tone="demo" title="Demo mode" className="mx-auto mt-8 max-w-2xl">
-          Payments are not configured in this environment, so upgrading is unavailable. Prices are set by the operator via Stripe.
+          Payments are not configured in this environment, so upgrading is unavailable. Prices are
+          set by the operator via Stripe.
         </Notice>
       )}
       <div className="mt-10 grid gap-6 md:grid-cols-2">
@@ -47,7 +59,10 @@ export default function PricingPage() {
           const m = PLAN_MARKETING[p.id];
           const featured = p.id === "premium";
           return (
-            <Card key={p.id} className={featured ? "border-lavender-400 ring-2 ring-lavender-100" : ""}>
+            <Card
+              key={p.id}
+              className={featured ? "border-lavender-400 ring-2 ring-lavender-100" : ""}
+            >
               <div className="flex items-center justify-between">
                 <h2 className="font-serif text-2xl font-semibold">{m.name}</h2>
                 {featured && <Badge tone="lavender">Full library</Badge>}
@@ -65,14 +80,21 @@ export default function PricingPage() {
                   </li>
                 ))}
               </ul>
-              <LinkButton href={p.cta.href} variant={featured ? "accent" : "secondary"} className="mt-8 w-full">{p.cta.label}</LinkButton>
+              <LinkButton
+                href={p.cta.href}
+                variant={featured ? "accent" : "secondary"}
+                className="mt-8 w-full"
+              >
+                {p.cta.label}
+              </LinkButton>
             </Card>
           );
         })}
       </div>
       <p className="mx-auto mt-10 max-w-2xl text-center text-xs text-ink-500">
-        Allowances are fair-use limits that keep AI costs sustainable; voice is never unlimited. You can cancel at any time from the billing page.
-        PsyCoach is an educational simulation and does not certify clinical competence.
+        Allowances are fair-use limits that keep AI costs sustainable; voice is never unlimited. You
+        can cancel at any time from the billing page. PsyCoach is an educational simulation and does
+        not certify clinical competence.
       </p>
     </div>
   );

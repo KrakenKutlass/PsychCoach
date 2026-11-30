@@ -9,7 +9,9 @@ export default function LoginPage() {
     <>
       <h1 className="font-serif text-3xl font-semibold tracking-tight">Welcome back</h1>
       <p className="mb-8 mt-2 text-ink-500">Sign in to continue practising.</p>
-      <Suspense><LoginForm /></Suspense>
+      <Suspense>
+        <LoginForm />
+      </Suspense>
     </>
   );
 }

@@ -16,16 +16,26 @@ export function effectiveRetentionDays(userDays: number | null | undefined) {
 
 export async function purgeExpiredTranscripts(now = new Date()) {
   const e = env();
-  const profiles = await prisma.userProfile.findMany({ where: { transcriptRetentionDays: { not: null } }, select: { userId: true, transcriptRetentionDays: true } });
+  const profiles = await prisma.userProfile.findMany({
+    where: { transcriptRetentionDays: { not: null } },
+    select: { userId: true, transcriptRetentionDays: true },
+  });
   let deleted = 0;
   for (const p of profiles) {
-    const cutoff = new Date(now.getTime() - effectiveRetentionDays(p.transcriptRetentionDays) * 86400_000);
-    const r = await prisma.session.deleteMany({ where: { userId: p.userId, startedAt: { lt: cutoff } } });
+    const cutoff = new Date(
+      now.getTime() - effectiveRetentionDays(p.transcriptRetentionDays) * 86400_000,
+    );
+    const r = await prisma.session.deleteMany({
+      where: { userId: p.userId, startedAt: { lt: cutoff } },
+    });
     deleted += r.count;
   }
   const defaultCutoff = new Date(now.getTime() - effectiveRetentionDays(null) * 86400_000);
   const r = await prisma.session.deleteMany({
-    where: { startedAt: { lt: defaultCutoff }, user: { OR: [{ profile: null }, { profile: { transcriptRetentionDays: null } }] } },
+    where: {
+      startedAt: { lt: defaultCutoff },
+      user: { OR: [{ profile: null }, { profile: { transcriptRetentionDays: null } }] },
+    },
   });
   deleted += r.count;
   logger.info("retention.purged", { deleted, defaultDays: e.TRANSCRIPT_RETENTION_DAYS });

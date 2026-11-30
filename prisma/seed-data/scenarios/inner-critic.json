@@ -44,7 +44,15 @@
       "id": "critical-voice",
       "tier": "initial",
       "topic": "The critical voice",
-      "keywords": ["voice", "critic", "hard on", "yourself", "confidence", "brings you", "last time"],
+      "keywords": [
+        "voice",
+        "critic",
+        "hard on",
+        "yourself",
+        "confidence",
+        "brings you",
+        "last time"
+      ],
       "content": "It's like there's a running commentary. Whatever I do, there's a voice saying it's not good enough.",
       "summary": "Describes a running internal commentary that his work is not good enough."
     },
@@ -60,7 +68,16 @@
       "id": "sending-work",
       "tier": "exploration",
       "topic": "When the critic is loudest",
-      "keywords": ["when", "moment", "situation", "loudest", "worse", "example", "recent", "specific"],
+      "keywords": [
+        "when",
+        "moment",
+        "situation",
+        "loudest",
+        "worse",
+        "example",
+        "recent",
+        "specific"
+      ],
       "content": "It's worst right before I send something off. I'll rework a design until two in the morning, then still feel sick hitting send.",
       "summary": "Critic loudest before sending work; reworks designs late into the night."
     },
@@ -84,7 +101,15 @@
       "id": "worth-belief",
       "tier": "rapport",
       "topic": "Underlying belief",
-      "keywords": ["mean about you", "believe", "belief", "worth", "deep down", "underneath", "if that were true"],
+      "keywords": [
+        "mean about you",
+        "believe",
+        "belief",
+        "worth",
+        "deep down",
+        "underneath",
+        "if that were true"
+      ],
       "content": "I suppose underneath it is this idea that I'm only worth something if what I make is good.",
       "summary": "Underlying belief that his worth depends on what he produces."
     },
@@ -163,24 +188,35 @@
     }
   ],
   "assessmentRubric": {
-    "focusDimensions": ["exploration_clarification", "questioning", "therapeutic_reasoning", "rapport_collaboration"],
+    "focusDimensions": [
+      "exploration_clarification",
+      "questioning",
+      "therapeutic_reasoning",
+      "rapport_collaboration"
+    ],
     "dimensionNotes": {
       "exploration_clarification": {
         "whyItMatters": "Moving from generalities to specific situations may help both people understand how the critic operates.",
         "lookFor": ["asking for a specific example", "exploring meaning of thoughts"],
-        "alternatives": ["\"Could we take the last time you sent work off? What was going through your mind just before you pressed send?\""],
+        "alternatives": [
+          "\"Could we take the last time you sent work off? What was going through your mind just before you pressed send?\""
+        ],
         "practiceObjective": "Ask for one specific recent example and explore it in detail."
       },
       "questioning": {
         "whyItMatters": "In CBT-informed work, guided discovery relies on genuinely curious questions rather than persuasion.",
         "lookFor": ["Socratic or curious questions", "avoiding leading questions"],
-        "alternatives": ["\"If a friend showed you a design and said 'this is amateur', what would you say to them?\""],
+        "alternatives": [
+          "\"If a friend showed you a design and said 'this is amateur', what would you say to them?\""
+        ],
         "practiceObjective": "Replace one statement of your own view with a question that lets the client reach his own view."
       },
       "therapeutic_reasoning": {
         "whyItMatters": "Linking situation, thought, feeling and behaviour can build a shared understanding, but offering a formulation too early may feel imposed.",
         "lookFor": ["tentative links between thoughts and behaviour", "checking with the client"],
-        "alternatives": ["\"I'm noticing a possible pattern, and tell me if this doesn't fit: the critic seems loudest just before others see your work. Does that match your experience?\""],
+        "alternatives": [
+          "\"I'm noticing a possible pattern, and tell me if this doesn't fit: the critic seems loudest just before others see your work. Does that match your experience?\""
+        ],
         "practiceObjective": "Offer one tentative link between a thought and a behaviour and check whether it fits."
       },
       "rapport_collaboration": {

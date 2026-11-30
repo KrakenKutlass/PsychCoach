@@ -9,7 +9,12 @@ let client: Stripe | null = null;
 
 export function getStripe(): Stripe {
   const key = env().STRIPE_SECRET_KEY;
-  if (!key) throw new HttpError(503, "billing_not_configured", "Billing is not configured in this environment (demo mode).");
+  if (!key)
+    throw new HttpError(
+      503,
+      "billing_not_configured",
+      "Billing is not configured in this environment (demo mode).",
+    );
   if (!client) client = new Stripe(key, { appInfo: { name: "PsyCoach" } });
   return client;
 }
@@ -17,7 +22,10 @@ export function getStripe(): Stripe {
 async function getOrCreateCustomer(user: { id: string; email: string }) {
   const sub = await prisma.subscription.findUnique({ where: { userId: user.id } });
   if (sub?.providerCustomerId) return sub.providerCustomerId;
-  const customer = await getStripe().customers.create({ email: user.email, metadata: { userId: user.id } });
+  const customer = await getStripe().customers.create({
+    email: user.email,
+    metadata: { userId: user.id },
+  });
   await prisma.subscription.upsert({
     where: { userId: user.id },
     create: { userId: user.id, providerCustomerId: customer.id },
@@ -27,7 +35,12 @@ async function getOrCreateCustomer(user: { id: string; email: string }) {
 }
 
 export async function createCheckoutSession(user: { id: string; email: string }) {
-  if (!isStripeConfigured()) throw new HttpError(503, "billing_not_configured", "Billing is not configured in this environment (demo mode).");
+  if (!isStripeConfigured())
+    throw new HttpError(
+      503,
+      "billing_not_configured",
+      "Billing is not configured in this environment (demo mode).",
+    );
   const e = env();
   const customer = await getOrCreateCustomer(user);
   const session = await getStripe().checkout.sessions.create({
@@ -45,10 +58,19 @@ export async function createCheckoutSession(user: { id: string; email: string })
 }
 
 export async function createPortalSession(userId: string) {
-  if (!isStripeConfigured()) throw new HttpError(503, "billing_not_configured", "Billing is not configured in this environment (demo mode).");
+  if (!isStripeConfigured())
+    throw new HttpError(
+      503,
+      "billing_not_configured",
+      "Billing is not configured in this environment (demo mode).",
+    );
   const sub = await prisma.subscription.findUnique({ where: { userId } });
-  if (!sub?.providerCustomerId) throw new HttpError(404, "no_customer", "No billing account found. Subscribe first.");
-  const portal = await getStripe().billingPortal.sessions.create({ customer: sub.providerCustomerId, return_url: `${env().APP_URL}/billing` });
+  if (!sub?.providerCustomerId)
+    throw new HttpError(404, "no_customer", "No billing account found. Subscribe first.");
+  const portal = await getStripe().billingPortal.sessions.create({
+    customer: sub.providerCustomerId,
+    return_url: `${env().APP_URL}/billing`,
+  });
   return portal.url;
 }
 
@@ -67,10 +89,16 @@ export function subscriptionFields(sub: Stripe.Subscription) {
   };
 }
 
-async function resolveUserId(sub: Stripe.Subscription, fields: ReturnType<typeof subscriptionFields>) {
+async function resolveUserId(
+  sub: Stripe.Subscription,
+  fields: ReturnType<typeof subscriptionFields>,
+) {
   const metaUser = sub.metadata?.userId;
-  if (metaUser && (await prisma.user.findUnique({ where: { id: metaUser }, select: { id: true } }))) return metaUser;
-  const byCustomer = await prisma.subscription.findUnique({ where: { providerCustomerId: fields.providerCustomerId } });
+  if (metaUser && (await prisma.user.findUnique({ where: { id: metaUser }, select: { id: true } })))
+    return metaUser;
+  const byCustomer = await prisma.subscription.findUnique({
+    where: { providerCustomerId: fields.providerCustomerId },
+  });
   return byCustomer?.userId ?? null;
 }
 
@@ -85,7 +113,11 @@ async function applySubscription(sub: Stripe.Subscription) {
     logger.warn("billing.webhook_unknown_customer", { subscription: sub.id });
     return;
   }
-  await prisma.subscription.upsert({ where: { userId }, create: { userId, ...fields }, update: fields });
+  await prisma.subscription.upsert({
+    where: { userId },
+    create: { userId, ...fields },
+    update: fields,
+  });
   logger.info("billing.subscription_synced", { userId, status: fields.status, plan: fields.plan });
 }
 
@@ -93,9 +125,14 @@ async function applySubscription(sub: Stripe.Subscription) {
  * Verifies the Stripe signature, then processes each event at most once (WebhookEvent primary key).
  * The event id is recorded only after successful processing, so failures are retried by Stripe.
  */
-export async function handleStripeWebhook(rawBody: string, signature: string | null, deps?: WebhookDeps) {
+export async function handleStripeWebhook(
+  rawBody: string,
+  signature: string | null,
+  deps?: WebhookDeps,
+) {
   const secret = env().STRIPE_WEBHOOK_SECRET;
-  if (!secret) throw new HttpError(503, "billing_not_configured", "Webhook secret is not configured.");
+  if (!secret)
+    throw new HttpError(503, "billing_not_configured", "Webhook secret is not configured.");
   if (!signature) throw new HttpError(400, "invalid_signature", "Missing Stripe signature.");
   let event: Stripe.Event;
   try {
@@ -109,14 +146,23 @@ export async function handleStripeWebhook(rawBody: string, signature: string | n
   const already = await prisma.webhookEvent.findUnique({ where: { id: event.id } });
   if (already) return { duplicate: true, type: event.type };
 
-  const retrieve = deps?.retrieveSubscription ?? ((id: string) => getStripe().subscriptions.retrieve(id));
+  const retrieve =
+    deps?.retrieveSubscription ?? ((id: string) => getStripe().subscriptions.retrieve(id));
   switch (event.type) {
     case "checkout.session.completed": {
       const s = event.data.object as Stripe.Checkout.Session;
       const userId = s.client_reference_id;
       const customer = typeof s.customer === "string" ? s.customer : s.customer?.id;
-      if (userId && customer && (await prisma.user.findUnique({ where: { id: userId }, select: { id: true } }))) {
-        await prisma.subscription.upsert({ where: { userId }, create: { userId, providerCustomerId: customer }, update: { providerCustomerId: customer } });
+      if (
+        userId &&
+        customer &&
+        (await prisma.user.findUnique({ where: { id: userId }, select: { id: true } }))
+      ) {
+        await prisma.subscription.upsert({
+          where: { userId },
+          create: { userId, providerCustomerId: customer },
+          update: { providerCustomerId: customer },
+        });
       }
       const subId = typeof s.subscription === "string" ? s.subscription : s.subscription?.id;
       if (subId) await applySubscription(await retrieve(subId));
@@ -132,9 +178,12 @@ export async function handleStripeWebhook(rawBody: string, signature: string | n
   }
 
   try {
-    await prisma.webhookEvent.create({ data: { id: event.id, provider: "stripe", type: event.type } });
+    await prisma.webhookEvent.create({
+      data: { id: event.id, provider: "stripe", type: event.type },
+    });
   } catch (err) {
-    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") return { duplicate: true, type: event.type };
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002")
+      return { duplicate: true, type: event.type };
     throw err;
   }
   return { duplicate: false, type: event.type };
@@ -148,7 +197,14 @@ export async function cancelSubscriptionsForUser(userId: string) {
   try {
     await getStripe().subscriptions.cancel(sub.providerSubscriptionId);
   } catch (err) {
-    logger.error("billing.cancel_on_delete_failed", { userId, error: err instanceof Error ? err.message : "unknown" });
-    throw new HttpError(502, "billing_error", "We couldn't cancel your subscription. Please try again or cancel via billing first.");
+    logger.error("billing.cancel_on_delete_failed", {
+      userId,
+      error: err instanceof Error ? err.message : "unknown",
+    });
+    throw new HttpError(
+      502,
+      "billing_error",
+      "We couldn't cancel your subscription. Please try again or cancel via billing first.",
+    );
   }
 }

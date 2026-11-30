@@ -31,7 +31,7 @@ export const LEARN_ARTICLES: LearnArticle[] = [
         heading: "Common skills",
         body: [
           "Paraphrasing restates the essence of what was said in your own words. Reflecting feelings names the emotion you sense, tentatively. Summarising pulls several threads together and checks your understanding.",
-          "Minimal encouragers (\"mm\", \"go on\") and well-placed silence can be as valuable as longer interventions.",
+          'Minimal encouragers ("mm", "go on") and well-placed silence can be as valuable as longer interventions.',
         ],
       },
       {
@@ -59,14 +59,14 @@ export const LEARN_ARTICLES: LearnArticle[] = [
         heading: "Empathy",
         body: [
           "Empathy is the attempt to understand another person's experience as if from the inside, while remembering it is not your own. What matters in practice is whether that understanding is communicated and checked with the client.",
-          "Tentative phrasing (\"It sounds as though...\", \"I wonder if...\") invites correction, which keeps the focus on the client's experience rather than your assumptions.",
+          'Tentative phrasing ("It sounds as though...", "I wonder if...") invites correction, which keeps the focus on the client\'s experience rather than your assumptions.',
         ],
       },
       {
         heading: "Validation",
         body: [
           "Validation acknowledges that a reaction makes sense given the person's circumstances. It does not require agreeing with every interpretation the client holds.",
-          "Rushing to reassure (\"Don't worry, everyone feels that way\") can unintentionally minimise an experience. Acknowledging it first often helps more.",
+          'Rushing to reassure ("Don\'t worry, everyone feels that way") can unintentionally minimise an experience. Acknowledging it first often helps more.',
         ],
       },
     ],
@@ -87,14 +87,14 @@ export const LEARN_ARTICLES: LearnArticle[] = [
       {
         heading: "Open and closed questions",
         body: [
-          "Open questions (\"What has that been like for you?\", \"How did you come to that view?\") invite the client to lead. Closed questions (\"Did you sleep last night?\") gather specific information and have a legitimate place, for example when clarifying facts.",
+          'Open questions ("What has that been like for you?", "How did you come to that view?") invite the client to lead. Closed questions ("Did you sleep last night?") gather specific information and have a legitimate place, for example when clarifying facts.',
           "Neither is good or bad in itself. The skill lies in choosing deliberately and noticing the effect on the conversation.",
         ],
       },
       {
         heading: "Watch for",
         body: [
-          "Stacked questions (several at once) can leave a client unsure which to answer. \"Why\" questions can sometimes sound like a demand for justification, so many practitioners prefer \"what\" or \"how\".",
+          'Stacked questions (several at once) can leave a client unsure which to answer. "Why" questions can sometimes sound like a demand for justification, so many practitioners prefer "what" or "how".',
         ],
       },
     ],
@@ -109,7 +109,8 @@ export const LEARN_ARTICLES: LearnArticle[] = [
   {
     slug: "introduction-to-cbt",
     title: "Introduction to CBT",
-    summary: "A brief overview of the cognitive behavioural model and collaborative exploration of thoughts.",
+    summary:
+      "A brief overview of the cognitive behavioural model and collaborative exploration of thoughts.",
     readingMinutes: 5,
     sections: [
       {
@@ -167,13 +168,14 @@ export const LEARN_ARTICLES: LearnArticle[] = [
   {
     slug: "reflective-practice",
     title: "Reflective practice",
-    summary: "Learning from experience by examining what happened, what you felt and what you might try next.",
+    summary:
+      "Learning from experience by examining what happened, what you felt and what you might try next.",
     readingMinutes: 3,
     sections: [
       {
         heading: "Why reflect",
         body: [
-          "Reflective practice turns experience into learning. Rather than asking \"Did I do it right?\", it asks \"What happened, what did I notice in myself, and what might I try differently?\"",
+          'Reflective practice turns experience into learning. Rather than asking "Did I do it right?", it asks "What happened, what did I notice in myself, and what might I try differently?"',
           "Structured models, such as Gibbs' reflective cycle, offer prompts for description, feelings, evaluation, analysis, conclusion and action planning.",
         ],
       },

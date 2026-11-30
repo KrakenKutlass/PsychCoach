@@ -1,4 +1,4 @@
-import type { Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import {
   ASSESSMENT_SCHEMA_VERSION,
   AssessmentReportSchema,
@@ -26,11 +26,20 @@ const STALE_RUNNING_MS = 5 * 60_000;
  * this idempotent: repeated calls never create duplicate jobs.
  */
 export async function ensureAssessmentJob(sessionId: string) {
-  return prisma.sessionAssessment.upsert({
-    where: { sessionId },
-    create: { sessionId, assessmentVersion: ASSESSMENT_SCHEMA_VERSION, status: "PENDING" },
-    update: {},
-  });
+  try {
+    return await prisma.sessionAssessment.upsert({
+      where: { sessionId },
+      create: { sessionId, assessmentVersion: ASSESSMENT_SCHEMA_VERSION, status: "PENDING" },
+      update: {},
+    });
+  } catch (err) {
+    // Prisma's upsert isn't atomic: a concurrent request may have created the job between its
+    // read and insert. The unique constraint guarantees a single job, so return that one.
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
+      return prisma.sessionAssessment.findUniqueOrThrow({ where: { sessionId } });
+    }
+    throw err;
+  }
 }
 
 /** Atomically claims a job so concurrent triggers can't run the same assessment twice. */
@@ -39,14 +48,21 @@ async function claimJob(sessionId: string): Promise<boolean> {
   const res = await prisma.sessionAssessment.updateMany({
     where: {
       sessionId,
-      OR: [{ status: "PENDING" }, { status: "FAILED" }, { status: "RUNNING", startedAt: { lt: staleBefore } }],
+      OR: [
+        { status: "PENDING" },
+        { status: "FAILED" },
+        { status: "RUNNING", startedAt: { lt: staleBefore } },
+      ],
     },
     data: { status: "RUNNING", startedAt: new Date(), attempts: { increment: 1 }, error: null },
   });
   return res.count === 1;
 }
 
-export async function runAssessment(sessionId: string, opts: { provider?: TextProvider | null } = {}): Promise<void> {
+export async function runAssessment(
+  sessionId: string,
+  opts: { provider?: TextProvider | null } = {},
+): Promise<void> {
   if (!(await claimJob(sessionId))) return;
   const started = Date.now();
   try {
@@ -72,12 +88,23 @@ export async function runAssessment(sessionId: string, opts: { provider?: TextPr
         report = res.report;
         providerId = provider.id;
         await prisma.usageRecord.create({
-          data: { userId: session.userId, sessionId, usageType: "ASSESSMENT", quantity: res.usage.inputTokens + res.usage.outputTokens, provider: provider.id },
+          data: {
+            userId: session.userId,
+            sessionId,
+            usageType: "ASSESSMENT",
+            quantity: res.usage.inputTokens + res.usage.outputTokens,
+            provider: provider.id,
+          },
         });
       } catch (err) {
-        logger.warn("assessment.llm_failed_fallback_to_mock", { sessionId, error: err instanceof Error ? err.message : "unknown" });
+        logger.warn("assessment.llm_failed_fallback_to_mock", {
+          sessionId,
+          error: err instanceof Error ? err.message : "unknown",
+        });
         report = mockAssess({ config, transcript, disclosedIds: state.disclosed });
-        report.limitations.unshift("The AI assessor was unavailable or returned invalid output, so PsyCoach's offline rule-based feedback was used instead.");
+        report.limitations.unshift(
+          "The AI assessor was unavailable or returned invalid output, so PsyCoach's offline rule-based feedback was used instead.",
+        );
       }
     } else {
       report = mockAssess({ config, transcript, disclosedIds: state.disclosed });
@@ -88,11 +115,23 @@ export async function runAssessment(sessionId: string, opts: { provider?: TextPr
     const final = AssessmentReportSchema.parse(verified);
     await prisma.sessionAssessment.update({
       where: { sessionId },
-      data: { status: "COMPLETED", assessmentJson: final as unknown as Prisma.InputJsonValue, provider: providerId, assessmentVersion: ASSESSMENT_SCHEMA_VERSION },
+      data: {
+        status: "COMPLETED",
+        assessmentJson: final as unknown as Prisma.InputJsonValue,
+        provider: providerId,
+        assessmentVersion: ASSESSMENT_SCHEMA_VERSION,
+      },
     });
-    logger.info("assessment.completed", { sessionId, provider: providerId, ms: Date.now() - started });
+    logger.info("assessment.completed", {
+      sessionId,
+      provider: providerId,
+      ms: Date.now() - started,
+    });
   } catch (err) {
-    logger.error("assessment.failed", { sessionId, error: err instanceof Error ? err.message : "unknown" });
+    logger.error("assessment.failed", {
+      sessionId,
+      error: err instanceof Error ? err.message : "unknown",
+    });
     await prisma.sessionAssessment.update({
       where: { sessionId },
       data: { status: "FAILED", error: "Feedback could not be generated. You can try again." },
@@ -100,14 +139,21 @@ export async function runAssessment(sessionId: string, opts: { provider?: TextPr
   }
 }
 
-export async function getAssessmentForUser(userId: string, sessionId: string): Promise<AssessmentResponse> {
-  const session = await prisma.session.findFirst({ where: { id: sessionId, userId }, include: { assessment: true } });
+export async function getAssessmentForUser(
+  userId: string,
+  sessionId: string,
+): Promise<AssessmentResponse> {
+  const session = await prisma.session.findFirst({
+    where: { id: sessionId, userId },
+    include: { assessment: true },
+  });
   if (!session) throw notFound("Session");
   const ent = await getEntitlements(userId);
   const detail = ent.limits.reportDetail;
   const a = session.assessment;
   if (!a) {
-    if (session.status !== "COMPLETED") throw new HttpError(409, "session_active", "Feedback is available after the session ends.");
+    if (session.status !== "COMPLETED")
+      throw new HttpError(409, "session_active", "Feedback is available after the session ends.");
     return { sessionId, status: "PENDING", detail, report: null, error: null };
   }
   let report: AssessmentReport | null = null;

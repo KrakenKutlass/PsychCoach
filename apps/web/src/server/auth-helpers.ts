@@ -9,7 +9,12 @@ export interface CurrentUser {
   displayName: string;
 }
 
-function toUser(u: { id: string; email: string; displayName?: unknown; name?: unknown }): CurrentUser {
+function toUser(u: {
+  id: string;
+  email: string;
+  displayName?: unknown;
+  name?: unknown;
+}): CurrentUser {
   const displayName = (u.displayName ?? u.name ?? "") as string;
   return { id: u.id, email: u.email, displayName };
 }

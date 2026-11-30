@@ -266,7 +266,10 @@ export function filterScenarios<T extends FilterableScenario>(
     if (filters.approach && !s.approaches.includes(filters.approach)) return false;
     if (filters.difficulty && s.difficulty !== filters.difficulty) return false;
     if (filters.ageBand && s.clientProfile.ageBand !== filters.ageBand) return false;
-    if (filters.communicationStyle && s.clientProfile.communicationStyle !== filters.communicationStyle)
+    if (
+      filters.communicationStyle &&
+      s.clientProfile.communicationStyle !== filters.communicationStyle
+    )
       return false;
     if (filters.objective && !s.learningObjectives.some((o) => o.dimension === filters.objective))
       return false;
@@ -275,7 +278,12 @@ export function filterScenarios<T extends FilterableScenario>(
       if (!haystack.includes(issue)) return false;
     }
     if (q) {
-      const haystack = [s.title, s.summary, s.presentingIssue.label, ...s.learningObjectives.map((o) => o.label)]
+      const haystack = [
+        s.title,
+        s.summary,
+        s.presentingIssue.label,
+        ...s.learningObjectives.map((o) => o.label),
+      ]
         .join(" ")
         .toLowerCase();
       if (!haystack.includes(q)) return false;

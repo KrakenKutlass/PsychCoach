@@ -3,7 +3,8 @@
  * Keys that look sensitive are redacted defensively.
  */
 type Level = "debug" | "info" | "warn" | "error";
-const SENSITIVE = /pass(word)?|secret|token|authorization|cookie|api[-_]?key|content|transcript|message$/i;
+const SENSITIVE =
+  /pass(word)?|secret|token|authorization|cookie|api[-_]?key|content|transcript|message$/i;
 
 function redact(fields: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {};

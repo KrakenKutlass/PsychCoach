@@ -43,7 +43,14 @@ export class ProviderError extends Error {
 
 type FetchLike = typeof fetch;
 
-async function postJson(fetchImpl: FetchLike, url: string, headers: Record<string, string>, body: unknown, timeoutMs: number, provider: string) {
+async function postJson(
+  fetchImpl: FetchLike,
+  url: string,
+  headers: Record<string, string>,
+  body: unknown,
+  timeoutMs: number,
+  provider: string,
+) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -55,18 +62,32 @@ async function postJson(fetchImpl: FetchLike, url: string, headers: Record<strin
     });
     if (!res.ok) {
       // Do not log provider response bodies: they can echo prompt content.
-      throw new ProviderError(provider, res.status, `${provider} request failed with status ${res.status}`);
+      throw new ProviderError(
+        provider,
+        res.status,
+        `${provider} request failed with status ${res.status}`,
+      );
     }
     return (await res.json()) as Record<string, unknown>;
   } catch (err) {
     if (err instanceof ProviderError) throw err;
-    throw new ProviderError(provider, null, err instanceof Error && err.name === "AbortError" ? `${provider} request timed out` : `${provider} request failed`);
+    throw new ProviderError(
+      provider,
+      null,
+      err instanceof Error && err.name === "AbortError"
+        ? `${provider} request timed out`
+        : `${provider} request failed`,
+    );
   } finally {
     clearTimeout(timer);
   }
 }
 
-export function createOpenAIProvider(apiKey: string, model = "gpt-4.1-mini", fetchImpl: FetchLike = fetch): TextProvider {
+export function createOpenAIProvider(
+  apiKey: string,
+  model = "gpt-4.1-mini",
+  fetchImpl: FetchLike = fetch,
+): TextProvider {
   return {
     id: "openai",
     model,
@@ -86,16 +107,24 @@ export function createOpenAIProvider(apiKey: string, model = "gpt-4.1-mini", fet
         "openai",
       );
       const choices = data.choices as { message?: { content?: string } }[] | undefined;
-      const usage = data.usage as { prompt_tokens?: number; completion_tokens?: number } | undefined;
+      const usage = data.usage as
+        { prompt_tokens?: number; completion_tokens?: number } | undefined;
       return {
         text: choices?.[0]?.message?.content ?? "",
-        usage: { inputTokens: usage?.prompt_tokens ?? 0, outputTokens: usage?.completion_tokens ?? 0 },
+        usage: {
+          inputTokens: usage?.prompt_tokens ?? 0,
+          outputTokens: usage?.completion_tokens ?? 0,
+        },
       };
     },
   };
 }
 
-export function createAnthropicProvider(apiKey: string, model = "claude-sonnet-5-5", fetchImpl: FetchLike = fetch): TextProvider {
+export function createAnthropicProvider(
+  apiKey: string,
+  model = "claude-sonnet-5-5",
+  fetchImpl: FetchLike = fetch,
+): TextProvider {
   return {
     id: "anthropic",
     model,
@@ -108,7 +137,9 @@ export function createAnthropicProvider(apiKey: string, model = "claude-sonnet-5
           model,
           max_tokens: req.maxTokens,
           temperature: req.temperature ?? 0.7,
-          system: req.json ? `${req.system}\n\nRespond with a single JSON object only.` : req.system,
+          system: req.json
+            ? `${req.system}\n\nRespond with a single JSON object only.`
+            : req.system,
           messages: req.messages,
         },
         req.timeoutMs ?? 30_000,
@@ -117,14 +148,22 @@ export function createAnthropicProvider(apiKey: string, model = "claude-sonnet-5
       const content = data.content as { type: string; text?: string }[] | undefined;
       const usage = data.usage as { input_tokens?: number; output_tokens?: number } | undefined;
       return {
-        text: content?.filter((c) => c.type === "text").map((c) => c.text ?? "").join("") ?? "",
+        text:
+          content
+            ?.filter((c) => c.type === "text")
+            .map((c) => c.text ?? "")
+            .join("") ?? "",
         usage: { inputTokens: usage?.input_tokens ?? 0, outputTokens: usage?.output_tokens ?? 0 },
       };
     },
   };
 }
 
-export function createProvider(provider: string | undefined, apiKey: string | undefined, model: string | undefined): TextProvider | null {
+export function createProvider(
+  provider: string | undefined,
+  apiKey: string | undefined,
+  model: string | undefined,
+): TextProvider | null {
   const id = provider?.toLowerCase();
   if (!id || id === "mock" || id === "none") return null;
   if (!apiKey) {
@@ -139,7 +178,10 @@ export function createProvider(provider: string | undefined, apiKey: string | un
 
 /** Extracts a JSON object from a model response (tolerates code fences / surrounding text). */
 export function extractJson(text: string): unknown {
-  const trimmed = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
+  const trimmed = text
+    .trim()
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/```\s*$/, "");
   try {
     return JSON.parse(trimmed);
   } catch {

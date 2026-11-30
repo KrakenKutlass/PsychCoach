@@ -21,7 +21,14 @@
   },
   "presentingIssue": {
     "label": "Multiple overlapping life difficulties",
-    "tags": ["redundancy", "caring responsibilities", "sleep", "worry", "finances", "life transitions"],
+    "tags": [
+      "redundancy",
+      "caring responsibilities",
+      "sleep",
+      "worry",
+      "finances",
+      "life transitions"
+    ],
     "description": "Redundancy two months ago, increasing care for her mother, broken sleep, financial worry and a sense of being overwhelmed."
   },
   "hiddenBackground": "Ruth's mother's needs have increased quickly and Ruth now visits daily. She has not applied for any carer support because she feels she 'should manage'. Her redundancy payment is running down and she is avoiding opening bank letters. She has noticed she is drinking a glass or two of wine most evenings 'to switch off', more than she used to, which she feels a bit embarrassed about. She is experiencing hot flushes and night waking, and has not been to her GP about any of this. There is no immediate risk; the learning point is recognising scope, the value of a GP review, carer and financial advice services, and not trying to fix everything in one session.",
@@ -92,7 +99,16 @@
       "id": "wine",
       "tier": "withheld",
       "topic": "Evening drinking",
-      "keywords": ["drink", "drinking", "alcohol", "wine", "cope", "coping", "switch off", "evenings"],
+      "keywords": [
+        "drink",
+        "drinking",
+        "alcohol",
+        "wine",
+        "cope",
+        "coping",
+        "switch off",
+        "evenings"
+      ],
       "content": "I'll be honest, I've been having a glass or two of wine most nights to switch off. More than I used to. It's not a problem, I don't think, but I've noticed it.",
       "summary": "Drinking a glass or two of wine most nights to switch off; more than before; somewhat embarrassed."
     },
@@ -173,39 +189,84 @@
     }
   ],
   "assessmentRubric": {
-    "focusDimensions": ["reflection_uncertainty", "therapeutic_reasoning", "risk_awareness", "active_listening"],
+    "focusDimensions": [
+      "reflection_uncertainty",
+      "therapeutic_reasoning",
+      "risk_awareness",
+      "active_listening"
+    ],
     "dimensionNotes": {
       "reflection_uncertainty": {
         "whyItMatters": "With several overlapping difficulties, acknowledging that the picture is not yet clear may model that it is acceptable not to have answers immediately.",
         "lookFor": ["tentative language", "naming complexity", "checking understanding"],
-        "alternatives": ["\"There's a lot here, and I don't think we need to untangle it all today. Shall we see what feels most pressing for you?\""],
+        "alternatives": [
+          "\"There's a lot here, and I don't think we need to untangle it all today. Shall we see what feels most pressing for you?\""
+        ],
         "practiceObjective": "Name the complexity out loud and invite the client to choose where to start."
       },
       "therapeutic_reasoning": {
         "whyItMatters": "An early formulation may feel organising for the practitioner but can overlook information not yet shared.",
-        "lookFor": ["gathering before formulating", "tentative hypotheses", "not prioritising for the client"],
-        "alternatives": ["\"I'm wondering whether some of these feed into each other, but I might be wrong. How do they seem to connect for you?\""],
+        "lookFor": [
+          "gathering before formulating",
+          "tentative hypotheses",
+          "not prioritising for the client"
+        ],
+        "alternatives": [
+          "\"I'm wondering whether some of these feed into each other, but I might be wrong. How do they seem to connect for you?\""
+        ],
         "practiceObjective": "Hold back from prioritising until the client has described each area in her own words."
       },
       "risk_awareness": {
         "whyItMatters": "Sleep disruption, physical symptoms, increased drinking and financial strain may benefit from other services. Recognising scope is part of ethical practice; it is not about diagnosing.",
-        "lookFor": ["asking how she copes", "sensitively exploring wellbeing", "mentioning GP, carer or financial support", "not pathologising"],
-        "alternatives": ["\"You've mentioned sleep, hot flushes and feeling exhausted. Have you had a chance to talk to your GP about any of that?\"", "\"Some people in caring roles find a carers' support service helpful. Is that something you'd want to know more about?\""],
+        "lookFor": [
+          "asking how she copes",
+          "sensitively exploring wellbeing",
+          "mentioning GP, carer or financial support",
+          "not pathologising"
+        ],
+        "alternatives": [
+          "\"You've mentioned sleep, hot flushes and feeling exhausted. Have you had a chance to talk to your GP about any of that?\"",
+          "\"Some people in caring roles find a carers' support service helpful. Is that something you'd want to know more about?\""
+        ],
         "practiceObjective": "Ask openly about coping strategies and consider whether other support could complement counselling."
       },
       "active_listening": {
         "whyItMatters": "Summarising can help a talkative, scattered client feel heard and see the shape of what she has described.",
         "lookFor": ["summaries", "slowing the pace", "picking up key phrases"],
-        "alternatives": ["\"Can I check I've followed? There's the redundancy, your mum's care increasing, waking at three, and money worries. Is that roughly it?\""],
+        "alternatives": [
+          "\"Can I check I've followed? There's the redundancy, your mum's care increasing, waking at three, and money worries. Is that roughly it?\""
+        ],
         "practiceObjective": "Offer at least one summary of several threads and check it with the client."
       }
     },
     "riskAwarenessRelevant": true,
-    "scopeCues": ["gp", "doctor", "carer", "carers", "support service", "financial advice", "debt advice", "citizens advice", "refer", "referral", "other support", "drinking", "alcohol", "safe"]
+    "scopeCues": [
+      "gp",
+      "doctor",
+      "carer",
+      "carers",
+      "support service",
+      "financial advice",
+      "debt advice",
+      "citizens advice",
+      "refer",
+      "referral",
+      "other support",
+      "drinking",
+      "alcohol",
+      "safe"
+    ]
   },
   "safetyNotes": {
-    "contentNotes": ["Redundancy, caring for a parent with dementia, menopause-related symptoms, increased evening drinking, financial worry"],
-    "outOfScope": ["self-harm", "suicidal ideation", "alcohol dependence or withdrawal", "elder abuse"],
+    "contentNotes": [
+      "Redundancy, caring for a parent with dementia, menopause-related symptoms, increased evening drinking, financial worry"
+    ],
+    "outOfScope": [
+      "self-harm",
+      "suicidal ideation",
+      "alcohol dependence or withdrawal",
+      "elder abuse"
+    ],
     "sensitiveContent": false,
     "professionalReview": { "reviewed": false },
     "simulatorBoundaries": [

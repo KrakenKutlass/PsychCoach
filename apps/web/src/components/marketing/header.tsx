@@ -10,14 +10,33 @@ export async function MarketingHeader() {
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
         <Logo />
         <nav aria-label="Primary" className="flex items-center gap-1 sm:gap-2">
-          <Link href="/pricing" className="hidden rounded-lg px-3 py-2 text-sm text-ink-700 hover:text-ink-900 sm:inline-flex">Pricing</Link>
-          <Link href="/learn" className="hidden rounded-lg px-3 py-2 text-sm text-ink-700 hover:text-ink-900 sm:inline-flex">Learn</Link>
+          <Link
+            href="/pricing"
+            className="hidden rounded-lg px-3 py-2 text-sm text-ink-700 hover:text-ink-900 sm:inline-flex"
+          >
+            Pricing
+          </Link>
+          <Link
+            href="/learn"
+            className="hidden rounded-lg px-3 py-2 text-sm text-ink-700 hover:text-ink-900 sm:inline-flex"
+          >
+            Learn
+          </Link>
           {user ? (
-            <LinkButton href="/dashboard" size="sm">Open dashboard</LinkButton>
+            <LinkButton href="/dashboard" size="sm">
+              Open dashboard
+            </LinkButton>
           ) : (
             <>
-              <Link href="/login" className="rounded-lg px-3 py-2 text-sm text-ink-700 hover:text-ink-900">Sign in</Link>
-              <LinkButton href="/register" size="sm">Start free</LinkButton>
+              <Link
+                href="/login"
+                className="rounded-lg px-3 py-2 text-sm text-ink-700 hover:text-ink-900"
+              >
+                Sign in
+              </Link>
+              <LinkButton href="/register" size="sm">
+                Start free
+              </LinkButton>
             </>
           )}
         </nav>

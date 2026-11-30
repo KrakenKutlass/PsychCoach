@@ -22,7 +22,10 @@ function parseConfig(raw: unknown): ScenarioConfig {
 }
 
 export async function listPublishedScenarios(): Promise<LoadedScenario[]> {
-  const rows = await prisma.scenario.findMany({ where: { published: true }, orderBy: { createdAt: "asc" } });
+  const rows = await prisma.scenario.findMany({
+    where: { published: true },
+    orderBy: { createdAt: "asc" },
+  });
   const loaded = rows.map((row) => ({ row, config: parseConfig(row.scenarioConfig) }));
   const order = { beginner: 0, intermediate: 1, advanced: 2 } as const;
   return loaded.sort((a, b) => order[a.config.difficulty] - order[b.config.difficulty]);
@@ -38,8 +41,13 @@ export async function getPublishedScenario(idOrSlug: string): Promise<LoadedScen
 }
 
 /** Exact config used by a session (immutable version snapshot). */
-export async function getScenarioVersionConfig(scenarioId: string, version: number): Promise<ScenarioConfig> {
-  const v = await prisma.scenarioVersion.findUnique({ where: { scenarioId_version: { scenarioId, version } } });
+export async function getScenarioVersionConfig(
+  scenarioId: string,
+  version: number,
+): Promise<ScenarioConfig> {
+  const v = await prisma.scenarioVersion.findUnique({
+    where: { scenarioId_version: { scenarioId, version } },
+  });
   if (!v) throw notFound("Scenario version");
   return parseConfig(v.config);
 }

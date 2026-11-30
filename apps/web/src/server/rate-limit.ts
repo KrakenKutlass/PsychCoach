@@ -24,9 +24,14 @@ export function checkRateLimit(bucket: RateLimitBucket, key: string, now = Date.
   const hits = (buckets.get(id) ?? []).filter((t) => now - t < windowMs);
   if (hits.length >= limit) {
     const retryAfter = Math.ceil((windowMs - (now - hits[0]!)) / 1000);
-    throw new HttpError(429, "rate_limited", "Too many requests. Please wait a moment and try again.", {
-      retryAfterSeconds: retryAfter,
-    });
+    throw new HttpError(
+      429,
+      "rate_limited",
+      "Too many requests. Please wait a moment and try again.",
+      {
+        retryAfterSeconds: retryAfter,
+      },
+    );
   }
   hits.push(now);
   buckets.set(id, hits);

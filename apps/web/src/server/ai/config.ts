@@ -18,7 +18,11 @@ export function simulatorInfo() {
   const p = getSimulatorProvider();
   return p
     ? { provider: p.id, mock: false, label: `AI simulated client (${p.id})` }
-    : { provider: "mock", mock: true, label: "Offline demo simulator (rule-based, no AI provider configured)" };
+    : {
+        provider: "mock",
+        mock: true,
+        label: "Offline demo simulator (rule-based, no AI provider configured)",
+      };
 }
 
 export function assessorInfo() {

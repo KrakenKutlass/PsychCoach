@@ -11,7 +11,9 @@ export default async function LearnLayout({ children }: { children: React.ReactN
   return (
     <div className="flex min-h-dvh flex-col">
       <MarketingHeader />
-      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6">{children}</main>
+      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6">
+        {children}
+      </main>
       <SiteFooter />
     </div>
   );

@@ -15,8 +15,12 @@ export const POST = route(async (req: Request, { params }: Ctx) => {
   const { id } = await params;
   const session = await prisma.session.findFirst({ where: { id, userId: user.id } });
   if (!session) throw new HttpError(404, "not_found", "Session not found.");
-  if (session.status !== "COMPLETED") throw new HttpError(409, "session_active", "End the session before requesting feedback.");
+  if (session.status !== "COMPLETED")
+    throw new HttpError(409, "session_active", "End the session before requesting feedback.");
   const job = await ensureAssessmentJob(id);
   if (job.status === "PENDING" || job.status === "FAILED") after(() => runAssessment(id));
-  return json({ sessionId: id, status: job.status === "FAILED" ? "PENDING" : job.status }, { status: 202 });
+  return json(
+    { sessionId: id, status: job.status === "FAILED" ? "PENDING" : job.status },
+    { status: 202 },
+  );
 });

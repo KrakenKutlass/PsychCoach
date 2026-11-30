@@ -17,7 +17,11 @@ export function DeleteSessionButton({ sessionId }: { sessionId: string }) {
       </Button>
     );
   return (
-    <span className="inline-flex flex-wrap items-center gap-2 text-sm" role="group" aria-label="Confirm deletion">
+    <span
+      className="inline-flex flex-wrap items-center gap-2 text-sm"
+      role="group"
+      aria-label="Confirm deletion"
+    >
       Delete transcript and feedback permanently?
       <Button
         variant="danger"
@@ -32,7 +36,9 @@ export function DeleteSessionButton({ sessionId }: { sessionId: string }) {
       >
         Delete
       </Button>
-      <Button variant="ghost" size="sm" onClick={() => setConfirming(false)}>Cancel</Button>
+      <Button variant="ghost" size="sm" onClick={() => setConfirming(false)}>
+        Cancel
+      </Button>
     </span>
   );
 }

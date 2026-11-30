@@ -25,7 +25,12 @@ export function initialState(config: ScenarioConfig): SimulationState {
   const s = config.emotionalStartingState;
   return {
     engineVersion: SIMULATION_ENGINE_VERSION,
-    emotion: { trust: s.trust, openness: s.openness, distress: s.distress, engagement: s.engagement },
+    emotion: {
+      trust: s.trust,
+      openness: s.openness,
+      distress: s.distress,
+      engagement: s.engagement,
+    },
     studentTurns: 0,
     exploratoryTurns: 0,
     disclosed: [],
@@ -93,14 +98,22 @@ export function updateState(
   const max = d.maxDeltaPerTurn;
   const e = state.emotion;
 
-  const trustDelta = limit(supportive * 0.045 * d.trustGainRate - unhelpful * 0.06 * d.trustLossRate + noise, max);
+  const trustDelta = limit(
+    supportive * 0.045 * d.trustGainRate - unhelpful * 0.06 * d.trustLossRate + noise,
+    max,
+  );
   const trust = clamp(e.trust + trustDelta, b.trust);
   const openness = clamp(
-    e.openness + limit((trust - e.openness) * 0.35 + (isExploratory(analysis) ? 0.015 : -0.01), max),
+    e.openness +
+      limit((trust - e.openness) * 0.35 + (isExploratory(analysis) ? 0.015 : -0.01), max),
     b.openness,
   );
   const distress = clamp(
-    e.distress + limit((f.empathic ? -0.03 : 0) + (f.judgemental ? 0.05 : 0) + (f.advice ? 0.02 : 0) + noise / 2, max),
+    e.distress +
+      limit(
+        (f.empathic ? -0.03 : 0) + (f.judgemental ? 0.05 : 0) + (f.advice ? 0.02 : 0) + noise / 2,
+        max,
+      ),
     b.distress,
   );
   const engagement = clamp(
@@ -118,7 +131,12 @@ export function updateState(
   const round = (n: number) => Math.round(n * 1000) / 1000;
   return {
     ...state,
-    emotion: { trust: round(trust), openness: round(openness), distress: round(distress), engagement: round(engagement) },
+    emotion: {
+      trust: round(trust),
+      openness: round(openness),
+      distress: round(distress),
+      engagement: round(engagement),
+    },
     studentTurns: state.studentTurns + 1,
     exploratoryTurns: state.exploratoryTurns + (isExploratory(analysis) ? 1 : 0),
   };
@@ -135,7 +153,12 @@ export function keywordScore(item: DisclosureItem, lowerText: string): number {
  * - rapport: once trust and openness reach the scenario's rapport threshold
  * - withheld: only with high trust AND a directly relevant question; may stay undisclosed
  */
-export function isEligible(item: DisclosureItem, state: SimulationState, config: ScenarioConfig, lowerText: string) {
+export function isEligible(
+  item: DisclosureItem,
+  state: SimulationState,
+  config: ScenarioConfig,
+  lowerText: string,
+) {
   const d = config.stateDynamics;
   const { trust, openness } = state.emotion;
   const matched = keywordScore(item, lowerText) > 0;
@@ -157,7 +180,11 @@ export interface DisclosurePartition {
   disclosed: DisclosureItem[];
 }
 
-export function partitionDisclosures(state: SimulationState, config: ScenarioConfig, lowerText: string): DisclosurePartition {
+export function partitionDisclosures(
+  state: SimulationState,
+  config: ScenarioConfig,
+  lowerText: string,
+): DisclosurePartition {
   const disclosedSet = new Set(state.disclosed);
   const out: DisclosurePartition = { eligible: [], locked: [], disclosed: [] };
   for (const item of config.disclosureMap) {
@@ -171,9 +198,23 @@ export function partitionDisclosures(state: SimulationState, config: ScenarioCon
 export function moodDescription(state: SimulationState): string {
   const { trust, openness, distress, engagement } = state.emotion;
   const parts = [
-    trust < 0.3 ? "wary" : trust < 0.55 ? "cautiously engaged" : trust < 0.75 ? "fairly trusting" : "trusting",
-    openness < 0.3 ? "guarded about details" : openness < 0.6 ? "willing to share some things" : "open",
-    distress > 0.65 ? "visibly distressed" : distress > 0.4 ? "somewhat distressed" : "fairly settled",
+    trust < 0.3
+      ? "wary"
+      : trust < 0.55
+        ? "cautiously engaged"
+        : trust < 0.75
+          ? "fairly trusting"
+          : "trusting",
+    openness < 0.3
+      ? "guarded about details"
+      : openness < 0.6
+        ? "willing to share some things"
+        : "open",
+    distress > 0.65
+      ? "visibly distressed"
+      : distress > 0.4
+        ? "somewhat distressed"
+        : "fairly settled",
     engagement < 0.35 ? "low energy in the conversation" : "engaged",
   ];
   return parts.join(", ");

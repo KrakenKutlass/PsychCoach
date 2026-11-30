@@ -36,7 +36,8 @@ export const DimensionAssessmentSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["evidence"],
-        message: "A qualitative indicator other than insufficient_evidence must cite transcript evidence",
+        message:
+          "A qualitative indicator other than insufficient_evidence must cite transcript evidence",
       });
     }
   });
@@ -68,16 +69,13 @@ export interface TranscriptMessageRef {
 }
 
 const normalise = (s: string) =>
-  s
-    .replace(/[‘’]/g, "'")
-    .replace(/[“”]/g, '"')
-    .replace(/\s+/g, " ")
-    .trim()
-    .toLowerCase();
+  s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").trim().toLowerCase();
 
 /** True when `quote` appears verbatim (whitespace/quote-style normalised) in `message`. */
 export function quoteAppearsIn(quote: string, message: string): boolean {
-  const q = normalise(quote).replace(/^\.{3}|\.{3}$/g, "").trim();
+  const q = normalise(quote)
+    .replace(/^\.{3}|\.{3}$/g, "")
+    .trim();
   if (q.length === 0) return false;
   return normalise(message).includes(q);
 }
@@ -104,7 +102,8 @@ export function verifyEvidence(
   const dimensions = report.dimensions.map((d) => {
     const evidence = d.evidence.filter((e) => {
       const msg = byId.get(e.messageId);
-      const ok = !!msg && msg.sequenceNumber === e.sequenceNumber && quoteAppearsIn(e.quote, msg.content);
+      const ok =
+        !!msg && msg.sequenceNumber === e.sequenceNumber && quoteAppearsIn(e.quote, msg.content);
       if (!ok) removed++;
       return ok;
     });
@@ -120,7 +119,11 @@ export function verifyEvidence(
     }
     return { ...d, evidence };
   });
-  return { report: { ...report, dimensions }, removedEvidence: removed, downgradedDimensions: downgraded };
+  return {
+    report: { ...report, dimensions },
+    removedEvidence: removed,
+    downgradedDimensions: downgraded,
+  };
 }
 
 /** Reduced report for plans with basic feedback. */

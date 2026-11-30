@@ -29,11 +29,19 @@ export async function getMonthlyUsage(userId: string, now = new Date()) {
   const since = startOfUtcMonth(now);
   const rows = await prisma.usageRecord.groupBy({
     by: ["usageType"],
-    where: { userId, createdAt: { gte: since }, usageType: { in: ["SIMULATION_SESSION", "VOICE_SECONDS"] } },
+    where: {
+      userId,
+      createdAt: { gte: since },
+      usageType: { in: ["SIMULATION_SESSION", "VOICE_SECONDS"] },
+    },
     _sum: { quantity: true },
   });
   const sum = (t: string) => rows.find((r) => r.usageType === t)?._sum.quantity ?? 0;
-  return { since, sessionsThisMonth: sum("SIMULATION_SESSION"), voiceSecondsThisMonth: sum("VOICE_SECONDS") };
+  return {
+    since,
+    sessionsThisMonth: sum("SIMULATION_SESSION"),
+    voiceSecondsThisMonth: sum("VOICE_SECONDS"),
+  };
 }
 
 export function assertScenarioAccess(ent: Entitlements, tier: AccessTier) {

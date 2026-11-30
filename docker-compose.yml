@@ -1,0 +1,59 @@
+# PsyCoach local / production-like stack:  docker compose up --build
+# Web app: http://localhost:3000   (health: http://localhost:3000/api/health)
+name: psycoach
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-psycoach}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+      POSTGRES_DB: ${POSTGRES_DB:-psycoach}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-psycoach} -d ${POSTGRES_DB:-psycoach}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    # Not published to the host by default. Uncomment for local inspection:
+    # ports: ["5432:5432"]
+
+  migrate:
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+      target: migrate
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-psycoach}:${POSTGRES_PASSWORD:-change-me}@db:5432/${POSTGRES_DB:-psycoach}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+      target: runner
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      NODE_ENV: production
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-psycoach}:${POSTGRES_PASSWORD:-change-me}@db:5432/${POSTGRES_DB:-psycoach}
+      # Must be set to a long random value outside local testing (see .env.example).
+      AUTH_SECRET: ${AUTH_SECRET:-local-docker-only-secret-change-me-0123456789}
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:

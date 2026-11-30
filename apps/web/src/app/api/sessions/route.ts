@@ -3,7 +3,12 @@ import { CreateSessionRequestSchema } from "@psycoach/shared";
 import { requireUser } from "@/server/auth-helpers";
 import { json, parseBody, route } from "@/server/http";
 import { checkRateLimit } from "@/server/rate-limit";
-import { createSession, deleteAllSessions, getSessionDetail, listSessions } from "@/server/sessions/service";
+import {
+  createSession,
+  deleteAllSessions,
+  getSessionDetail,
+  listSessions,
+} from "@/server/sessions/service";
 
 export const dynamic = "force-dynamic";
 

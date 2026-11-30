@@ -9,7 +9,10 @@ import { cancelSubscriptionsForUser } from "./billing/stripe";
 
 function createAuth() {
   const e = env();
-  const trustedOrigins = [e.APP_URL, ...(e.AUTH_TRUSTED_ORIGINS?.split(",").map((s) => s.trim()) ?? [])];
+  const trustedOrigins = [
+    e.APP_URL,
+    ...(e.AUTH_TRUSTED_ORIGINS?.split(",").map((s) => s.trim()) ?? []),
+  ];
   const rateLimitEnabled = e.RATE_LIMIT_DISABLED !== "true";
 
   return betterAuth({

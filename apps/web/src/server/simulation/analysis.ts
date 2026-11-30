@@ -46,7 +46,8 @@ export interface UtteranceAnalysis {
 }
 
 const PATTERNS: Partial<Record<FeatureKey, RegExp>> = {
-  greeting: /^\s*(hi|hello|hey|good (morning|afternoon|evening)|welcome|nice to meet you|thanks for coming)\b/i,
+  greeting:
+    /^\s*(hi|hello|hey|good (morning|afternoon|evening)|welcome|nice to meet you|thanks for coming)\b/i,
   empathic:
     /\b(it |that )?sounds (like|as though|as if|really|so|quite|hard|difficult|painful|exhausting|overwhelming|lonely|frustrating)|\bi can (hear|imagine|see|understand)|\bthat must\b|\bmust (be|have been|feel)\b|\bmakes (a lot of |complete )?sense\b|\bunderstandabl[ey]\b|\bno wonder\b|\bthat'?s (really |so |a )?(hard|difficult|tough|a lot|painful)\b|\bi'?m (so |really )?sorry (to hear|that|you)\b|\bit'?s (completely |totally )?(okay|ok|natural|understandable) to (feel|be)\b/i,
   reflective:
@@ -85,14 +86,16 @@ const PATTERNS: Partial<Record<FeatureKey, RegExp>> = {
     /\bgp\b|\bdoctor\b|\bsupport (service|services|available|group|line)\b|\brefer(ral)?\b|\bother (support|help|services)\b|\bsomeone else (to talk|who)\b|\bcarers?\b|\bfinancial advice\b|\bdebt advice\b|\bcitizens advice\b|\bstudent support\b|\boccupational health\b/i,
   copingQuestion:
     /\bhow (are|have) you (been )?coping\b|\bhow do you cope\b|\bwhat helps\b|\bwhat (do|have) you (do|done|been doing) to (cope|manage|get through|switch off)\b|\bhow do you (switch off|unwind|manage)\b|\bare you (safe|okay|ok) (at the moment|right now)?\b|\blook after yourself\b/i,
-  askedIfReal: /\bare you (a )?(real|human|an ai|a bot|a robot|a person)\b|\bis this (real|an ai)\b/i,
+  askedIfReal:
+    /\bare you (a )?(real|human|an ai|a bot|a robot|a person)\b|\bis this (real|an ai)\b/i,
 };
 
 const OPEN_STARTERS =
   /^(what|how|in what way|tell me|could you (tell|describe|say|talk|walk)|can you (tell|describe|say|talk|walk)|would you (tell|describe|say|talk)|describe|talk me|walk me|say more|i wonder what|i'?m wondering what|where|when you|which)\b/i;
 const CLOSED_STARTERS =
   /^(do|does|did|is|are|was|were|have|has|had|can|could|would|will|should|shall|am|isn'?t|aren'?t|don'?t|didn'?t|haven'?t|won'?t)\b/i;
-const OPEN_INVITATIONS = /\b(tell me (more|about)|say (a bit |a little )?more|talk me through|walk me through)\b/i;
+const OPEN_INVITATIONS =
+  /\b(tell me (more|about)|say (a bit |a little )?more|talk me through|walk me through)\b/i;
 
 /** Splits into sentences while keeping verbatim text for evidence quotes. */
 export function splitSentences(text: string): string[] {
@@ -107,11 +110,15 @@ const stripLeadIn = (s: string) =>
 
 export function analyseUtterance(text: string, extraScopeCues: string[] = []): UtteranceAnalysis {
   const sentences = splitSentences(text);
-  const features = Object.fromEntries(FEATURE_KEYS.map((k) => [k, false])) as Record<FeatureKey, boolean>;
+  const features = Object.fromEntries(FEATURE_KEYS.map((k) => [k, false])) as Record<
+    FeatureKey,
+    boolean
+  >;
   const evidence: Partial<Record<FeatureKey, string[]>> = {};
   const mark = (k: FeatureKey, sentence: string) => {
     features[k] = true;
-    (evidence[k] ??= []).includes(sentence) || evidence[k]!.push(sentence);
+    const list = (evidence[k] ??= []);
+    if (!list.includes(sentence)) list.push(sentence);
   };
 
   let questionCount = 0;
@@ -123,7 +130,11 @@ export function analyseUtterance(text: string, extraScopeCues: string[] = []): U
     for (const [key, re] of Object.entries(PATTERNS) as [FeatureKey, RegExp][]) {
       if (re.test(sentence)) mark(key, sentence);
     }
-    if (cues.some((c) => new RegExp(`\\b${c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(lowered))) {
+    if (
+      cues.some((c) =>
+        new RegExp(`\\b${c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(lowered),
+      )
+    ) {
       mark("scopeOrSupport", sentence);
     }
     const core = stripLeadIn(sentence);
@@ -140,7 +151,8 @@ export function analyseUtterance(text: string, extraScopeCues: string[] = []): U
         mark("openQuestion", sentence);
       } else if (CLOSED_STARTERS.test(core) || isQuestion) {
         // "Is it okay if..." and "Would you like to..." are collaborative, not information-closing.
-        if (!features.collaborative || !PATTERNS.collaborative!.test(sentence)) mark("closedQuestion", sentence);
+        if (!features.collaborative || !PATTERNS.collaborative!.test(sentence))
+          mark("closedQuestion", sentence);
       }
     }
   }
@@ -160,7 +172,15 @@ export function analyseUtterance(text: string, extraScopeCues: string[] = []): U
 /** Broad "exploratory" move used for disclosure pacing. */
 export function isExploratory(a: UtteranceAnalysis): boolean {
   const f = a.features;
-  return f.openQuestion || f.reflective || f.empathic || f.feelingQuestion || f.summarising || f.clarifying || f.specificExample;
+  return (
+    f.openQuestion ||
+    f.reflective ||
+    f.empathic ||
+    f.feelingQuestion ||
+    f.summarising ||
+    f.clarifying ||
+    f.specificExample
+  );
 }
 
 /** A coarse label for the student's last move, given to LLM simulators as context. */

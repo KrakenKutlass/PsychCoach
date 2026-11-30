@@ -27,7 +27,11 @@ export function LoginForm() {
     });
     setLoading(false);
     if (error) {
-      setError(error.status === 429 ? "Too many attempts. Please wait a minute and try again." : "Email or password is incorrect.");
+      setError(
+        error.status === 429
+          ? "Too many attempts. Please wait a minute and try again."
+          : "Email or password is incorrect.",
+      );
       return;
     }
     router.push(safeNext(params.get("next")));
@@ -36,20 +40,43 @@ export function LoginForm() {
 
   return (
     <form method="post" onSubmit={onSubmit} className="space-y-5" noValidate>
-      {params.get("reset") === "success" && <Notice title="Password updated">You can now sign in with your new password.</Notice>}
+      {params.get("reset") === "success" && (
+        <Notice title="Password updated">You can now sign in with your new password.</Notice>
+      )}
       {error && <Notice tone="warning">{error}</Notice>}
       <Field id="email" label="Email">
-        <input id="email" name="email" type="email" autoComplete="email" required className={inputClass} />
+        <input
+          id="email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          required
+          className={inputClass}
+        />
       </Field>
       <Field id="password" label="Password">
-        <input id="password" name="password" type="password" autoComplete="current-password" required className={inputClass} />
+        <input
+          id="password"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          required
+          className={inputClass}
+        />
       </Field>
       <div className="flex justify-end text-sm">
-        <Link href="/forgot-password" className="text-lavender-600 hover:underline">Forgot your password?</Link>
+        <Link href="/forgot-password" className="text-lavender-600 hover:underline">
+          Forgot your password?
+        </Link>
       </div>
-      <Button type="submit" loading={loading} className="w-full">Sign in</Button>
+      <Button type="submit" loading={loading} className="w-full">
+        Sign in
+      </Button>
       <p className="text-center text-sm text-ink-500">
-        New to PsyCoach? <Link href="/register" className="font-medium text-lavender-600 hover:underline">Create an account</Link>
+        New to PsyCoach?{" "}
+        <Link href="/register" className="font-medium text-lavender-600 hover:underline">
+          Create an account
+        </Link>
       </p>
     </form>
   );

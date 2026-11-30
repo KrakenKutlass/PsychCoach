@@ -1,1 +1,119 @@
-# PsychCoach
+# PsyCoach
+
+Educational simulation SaaS for psychotherapy and counselling students (18+). Students practise
+therapeutic conversations with **fictional** AI clients by text (and voice, where configured), then
+reflect on structured, **evidence-linked** feedback drawn from their own transcript.
+
+> PsyCoach is an educational simulation. It is **not** therapy, diagnosis, crisis support, clinical
+> supervision or a professional qualification, and its feedback does not measure clinical competence.
+
+| Part | Tech | Location |
+| --- | --- | --- |
+| Web app + API | Next.js 16 (App Router, route handlers), React 19, Tailwind 4 | `apps/web` |
+| Android app | Expo SDK 58, React Native 0.88, Expo Router | `apps/mobile` |
+| Shared contract | Zod schemas, types, plans, scenario model, learning content | `packages/shared` |
+| Design tokens | Colours, spacing, radii shared by web and Android | `packages/ui` |
+| Database | PostgreSQL 16 + Prisma 6 (schema, migrations, seed) | `prisma/` |
+| Auth | Better Auth (email/password, scrypt hashing, DB sessions; cookies on web, bearer on Android) | `apps/web/src/server/auth.ts` |
+| Payments | Stripe Checkout / Portal / verified idempotent webhooks (test mode) | `apps/web/src/server/billing` |
+
+Both clients use the **same backend, accounts, scenario catalogue, session services and entitlements**.
+
+---
+
+## Quick start — Docker (web + API + PostgreSQL)
+
+```bash
+cp .env.example .env    # optional: defaults work for a local demo
+docker compose up --build
+```
+
+Open **http://localhost:3000** (health: http://localhost:3000/api/health).
+
+Compose runs three services: `db` (PostgreSQL 16, named volume `pgdata`, health-checked), `migrate`
+(one-shot `prisma migrate deploy` + idempotent scenario seed) and `web` (non-root standalone Next.js
+server with a health check). `web` starts only after `migrate` succeeds.
+
+Without any API keys the app runs in a clearly labelled **demo mode**: an offline rule-based
+simulated client, a rule-based assessor, voice disabled and billing disabled.
+
+For anything other than local testing set a strong `AUTH_SECRET` and `POSTGRES_PASSWORD` in `.env`.
+Change the published port with `WEB_PORT=8080 docker compose up`.
+
+Behind a TLS-inspecting corporate proxy, build with the proxy CA as a BuildKit secret (never stored
+in a layer): `docker build --secret id=ca_bundle,src=/path/ca.crt -f docker/web.Dockerfile .`
+
+## Local development (without Docker)
+
+Requires Node 22+, pnpm 10 and PostgreSQL 16.
+
+```bash
+pnpm install
+cp .env.example .env          # set DATABASE_URL=postgresql://...@localhost:5432/psycoach
+pnpm db:deploy                # apply migrations (or `pnpm db:migrate` while developing the schema)
+pnpm db:seed                  # load/refresh the five scenarios
+pnpm dev                      # http://localhost:3000
+```
+
+Password-reset links are printed to the server console in development (no email provider is wired).
+To try Premium features without Stripe: `pnpm dev:grant-premium you@example.com` (refuses in production).
+
+## Android app
+
+```bash
+pnpm --filter @psycoach/mobile start          # Expo dev server (Expo Go / emulator)
+PSYCOACH_API_URL=http://10.0.2.2:3000 pnpm --filter @psycoach/mobile android   # native run, emulator → host
+```
+
+Build an installable APK:
+
+```bash
+# Cloud build with EAS (requires a free Expo account: `npx eas-cli login`)
+cd apps/mobile && npx eas-cli build --platform android --profile preview
+
+# Or locally, no Expo account (installs the Android SDK into $ANDROID_HOME, default /opt/android-sdk)
+PSYCOACH_API_URL=https://your-api.example scripts/build-apk-local.sh
+# → apps/mobile/android/app/build/outputs/apk/release/app-release.apk
+```
+
+See [docs/android.md](docs/android.md) for signing, API URL per environment, and what is and isn't implemented on Android.
+
+## Checks
+
+```bash
+pnpm format:check && pnpm lint && pnpm typecheck
+pnpm test                       # shared + mobile + web unit + web integration (needs PostgreSQL)
+pnpm --filter @psycoach/web build && pnpm test:e2e   # Playwright journey (uses the test DB)
+```
+
+Integration and e2e tests use `TEST_DATABASE_URL` (default
+`postgresql://psycoach:psycoach@localhost:5432/psycoach_test`). The setup is non-destructive
+(`prisma migrate deploy` + upsert seed) and tests create unique users. No test calls a paid AI provider.
+
+## Environment variables
+
+All documented in [`.env.example`](.env.example). Key ones:
+
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection string |
+| `AUTH_SECRET` | ≥32 chars, signs auth tokens/cookies |
+| `APP_URL` | Public URL (auth callbacks, Stripe redirects) |
+| `AI_TEXT_PROVIDER` / `AI_TEXT_API_KEY` / `AI_TEXT_MODEL` | `openai` or `anthropic`; blank = offline demo simulator |
+| `AI_ASSESSMENT_*` | Optional separate assessor provider (defaults to the text provider) |
+| `AI_VOICE_PROVIDER` / `AI_VOICE_API_KEY` | `openai-realtime`; blank = voice disabled |
+| `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` / `STRIPE_PRICE_PREMIUM_MONTHLY` | Billing; blank = demo mode |
+| `FREE_*` / `PREMIUM_*` | Plan allowances |
+| `TRANSCRIPT_RETENTION_DAYS` / `TRANSCRIPT_RETENTION_MAX_DAYS` | Retention policy |
+| `PSYCOACH_API_URL` | Android build-time public API URL |
+
+Provider keys stay on the server. The browser and Android app only ever receive short-lived
+credentials (e.g. a ~10-minute realtime voice client secret).
+
+## Documentation
+
+- [docs/architecture.md](docs/architecture.md) — modules, simulation engine, assessment engine, data model, API
+- [docs/android.md](docs/android.md) — Android build, signing and status
+- [docs/safety-privacy.md](docs/safety-privacy.md) — safeguards, retention, and **open questions for professional review**
+- [docs/status.md](docs/status.md) — what is implemented, mocked, or still needs credentials
+- [CLAUDE.md](CLAUDE.md) — conventions for contributors and coding agents

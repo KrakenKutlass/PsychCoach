@@ -11,5 +11,7 @@ export const POST = route(async (req: Request) => {
   const user = await requireUser(req);
   checkRateLimit("voice", user.id);
   const input = await parseBody(req, VoiceSessionRequestSchema);
-  return json(validated(VoiceSessionResponseSchema, await createVoiceSession(user.id, input.sessionId)));
+  return json(
+    validated(VoiceSessionResponseSchema, await createVoiceSession(user.id, input.sessionId)),
+  );
 });

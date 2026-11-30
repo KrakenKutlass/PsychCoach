@@ -28,7 +28,12 @@ export const DIMENSION_LABELS: Record<AssessmentDimensionKey, string> = {
  * Qualitative educational indicators. Deliberately coarse: they describe what was observable
  * in one transcript and are not scores of clinical competence.
  */
-export const INDICATORS = ["insufficient_evidence", "emerging", "developing", "consistent"] as const;
+export const INDICATORS = [
+  "insufficient_evidence",
+  "emerging",
+  "developing",
+  "consistent",
+] as const;
 export type Indicator = (typeof INDICATORS)[number];
 
 export const INDICATOR_LABELS: Record<Indicator, string> = {

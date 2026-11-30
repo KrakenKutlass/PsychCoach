@@ -44,7 +44,16 @@
       "id": "separation",
       "tier": "initial",
       "topic": "The separation",
-      "keywords": ["break", "breakup", "separation", "relationship", "partner", "sam", "brings you", "going on"],
+      "keywords": [
+        "break",
+        "breakup",
+        "separation",
+        "relationship",
+        "partner",
+        "sam",
+        "brings you",
+        "going on"
+      ],
       "content": "Sam and I split up about three months ago. Eight years. We'd agreed it wasn't working, but it's been harder than I expected.",
       "summary": "Separated from partner Sam three months ago after eight years; harder than expected."
     },
@@ -163,18 +172,31 @@
     }
   ],
   "assessmentRubric": {
-    "focusDimensions": ["empathy_validation", "active_listening", "rapport_collaboration", "exploration_clarification"],
+    "focusDimensions": [
+      "empathy_validation",
+      "active_listening",
+      "rapport_collaboration",
+      "exploration_clarification"
+    ],
     "dimensionNotes": {
       "empathy_validation": {
         "whyItMatters": "In a person-centred frame, empathic understanding that is communicated and checked is considered central to the relationship.",
-        "lookFor": ["feeling reflections", "acknowledging loss", "validating contradictory feelings"],
-        "alternatives": ["\"It sounds like there's sadness, and alongside it some relief, and that the two together feel confusing.\""],
+        "lookFor": [
+          "feeling reflections",
+          "acknowledging loss",
+          "validating contradictory feelings"
+        ],
+        "alternatives": [
+          "\"It sounds like there's sadness, and alongside it some relief, and that the two together feel confusing.\""
+        ],
         "practiceObjective": "Reflect both sides of a mixed feeling without resolving it for the client."
       },
       "active_listening": {
         "whyItMatters": "Tom offers many details; noticing what he emphasises helps him hear himself.",
         "lookFor": ["using the client's words", "summaries", "following his lead"],
-        "alternatives": ["\"You mentioned the flat being so quiet in the evenings. What's that quiet like for you?\""],
+        "alternatives": [
+          "\"You mentioned the flat being so quiet in the evenings. What's that quiet like for you?\""
+        ],
         "practiceObjective": "Pick up one phrase the client uses and invite him to say more about it."
       },
       "rapport_collaboration": {

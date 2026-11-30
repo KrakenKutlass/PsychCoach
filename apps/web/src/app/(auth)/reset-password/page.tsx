@@ -8,8 +8,12 @@ export default function ResetPasswordPage() {
   return (
     <>
       <h1 className="font-serif text-3xl font-semibold tracking-tight">Choose a new password</h1>
-      <p className="mb-8 mt-2 text-ink-500">Signing in elsewhere will be ended for your security.</p>
-      <Suspense><ResetPasswordForm /></Suspense>
+      <p className="mb-8 mt-2 text-ink-500">
+        Signing in elsewhere will be ended for your security.
+      </p>
+      <Suspense>
+        <ResetPasswordForm />
+      </Suspense>
     </>
   );
 }

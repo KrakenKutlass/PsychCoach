@@ -23,11 +23,17 @@ async function main() {
       difficulty: config.difficulty,
       accessTier: config.accessTier,
       scenarioConfig: json,
-      published: !config.safetyNotes.sensitiveContent || config.safetyNotes.professionalReview.reviewed,
+      published:
+        !config.safetyNotes.sensitiveContent || config.safetyNotes.professionalReview.reviewed,
     };
     if (!existing) {
       await prisma.scenario.create({
-        data: { slug: config.slug, version: 1, ...columns, versions: { create: { version: 1, config: json, contentHash } } },
+        data: {
+          slug: config.slug,
+          version: 1,
+          ...columns,
+          versions: { create: { version: 1, config: json, contentHash } },
+        },
       });
       console.log(`[seed] created ${config.slug} v1 (${file})`);
       continue;
@@ -38,7 +44,9 @@ async function main() {
     }
     const version = existing.version + 1;
     await prisma.$transaction([
-      prisma.scenarioVersion.create({ data: { scenarioId: existing.id, version, config: json, contentHash } }),
+      prisma.scenarioVersion.create({
+        data: { scenarioId: existing.id, version, config: json, contentHash },
+      }),
       prisma.scenario.update({ where: { id: existing.id }, data: { ...columns, version } }),
     ]);
     console.log(`[seed] updated ${config.slug} -> v${version}`);

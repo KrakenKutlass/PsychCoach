@@ -30,7 +30,13 @@ export async function generateClientTurn(params: {
   const next = updateState(state, analysis, config, seed);
 
   if (!provider) {
-    const turn = mockClientTurn({ config, stateBefore: state, stateAfter: next, studentText, seed });
+    const turn = mockClientTurn({
+      config,
+      stateBefore: state,
+      stateAfter: next,
+      studentText,
+      seed,
+    });
     return {
       reply: turn.reply,
       provider: "mock",
@@ -40,8 +46,17 @@ export async function generateClientTurn(params: {
   }
 
   const system = buildSimulatorPrompt({ config, state: next, analysis, studentText });
-  const messages = toChatHistory([...history, { speaker: "STUDENT", content: studentText }], SIMULATOR_CONTEXT_MESSAGES);
-  const result = await provider.complete({ system, messages, maxTokens: 400, temperature: 0.8, json: true });
+  const messages = toChatHistory(
+    [...history, { speaker: "STUDENT", content: studentText }],
+    SIMULATOR_CONTEXT_MESSAGES,
+  );
+  const result = await provider.complete({
+    system,
+    messages,
+    maxTokens: 400,
+    temperature: 0.8,
+    json: true,
+  });
   const parsed = LlmClientReplySchema.safeParse(extractJson(result.text));
   const reply = parsed.success ? parsed.data.reply.trim() : result.text.trim();
   if (!reply) throw new Error("Simulator returned an empty reply");
@@ -52,7 +67,11 @@ export async function generateClientTurn(params: {
   return { reply, provider: provider.id, usage: result.usage, state: finalise(next, ids, []) };
 }
 
-function finalise(state: SimulationState, disclosedIds: string[], lineKeys: string[]): SimulationState {
+function finalise(
+  state: SimulationState,
+  disclosedIds: string[],
+  lineKeys: string[],
+): SimulationState {
   const fresh = disclosedIds.filter((id) => !state.disclosed.includes(id));
   return {
     ...state,

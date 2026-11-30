@@ -22,7 +22,14 @@ export async function getProgress(userId: string, now = new Date()): Promise<Pro
   const sessions = await prisma.session.findMany({
     where: { userId },
     orderBy: { startedAt: "asc" },
-    select: { id: true, scenarioId: true, status: true, startedAt: true, durationSeconds: true, assessment: { select: { status: true, assessmentJson: true } } },
+    select: {
+      id: true,
+      scenarioId: true,
+      status: true,
+      startedAt: true,
+      durationSeconds: true,
+      assessment: { select: { status: true, assessmentJson: true } },
+    },
   });
 
   const firstWeek = startOfUtcWeek(new Date(now.getTime() - (WEEKS - 1) * 7 * 86400_000));
@@ -32,7 +39,9 @@ export async function getProgress(userId: string, now = new Date()): Promise<Pro
     minutes: 0,
   }));
   for (const s of sessions) {
-    const idx = Math.floor((startOfUtcWeek(s.startedAt).getTime() - firstWeek.getTime()) / (7 * 86400_000));
+    const idx = Math.floor(
+      (startOfUtcWeek(s.startedAt).getTime() - firstWeek.getTime()) / (7 * 86400_000),
+    );
     if (idx >= 0 && idx < WEEKS) {
       weekly[idx]!.sessions += 1;
       weekly[idx]!.minutes += Math.round((s.durationSeconds ?? 0) / 60);
@@ -46,7 +55,9 @@ export async function getProgress(userId: string, now = new Date()): Promise<Pro
     if (!parsed.success) continue;
     for (const d of parsed.data.dimensions) {
       if (!history.has(d.key)) history.set(d.key, []);
-      history.get(d.key)!.push({ sessionId: s.id, date: s.startedAt.toISOString(), indicator: d.indicator });
+      history
+        .get(d.key)!
+        .push({ sessionId: s.id, date: s.startedAt.toISOString(), indicator: d.indicator });
     }
   }
 
@@ -62,7 +73,12 @@ export async function getProgress(userId: string, now = new Date()): Promise<Pro
     };
   });
 
-  const rank: Record<Indicator, number> = { insufficient_evidence: 0, emerging: 1, developing: 2, consistent: 3 };
+  const rank: Record<Indicator, number> = {
+    insufficient_evidence: 0,
+    emerging: 1,
+    developing: 2,
+    consistent: 3,
+  };
   const practiseNext = dimensions
     .filter((d) => d.latest !== null && d.latest !== "consistent")
     .sort((a, b) => rank[a.latest!] - rank[b.latest!])

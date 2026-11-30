@@ -11,7 +11,12 @@ export interface ClientTurn {
   lineKeys: string[];
 }
 
-function pickLine(config: ScenarioConfig, kind: LineKind, seed: string, avoid: string[]): { text: string; key: string } {
+function pickLine(
+  config: ScenarioConfig,
+  kind: LineKind,
+  seed: string,
+  avoid: string[],
+): { text: string; key: string } {
   const lines = config.mockDialogue[kind];
   const start = Math.floor(((jitter(seed + kind) + 1) / 2) * lines.length) % lines.length;
   for (let i = 0; i < lines.length; i++) {
@@ -41,7 +46,8 @@ function chooseDisclosure(
     .filter((i) => i.tier !== "withheld")
     .sort((a, b) => tierOrder[a.tier] - tierOrder[b.tier]);
   // A guarded client volunteers less: with low openness, wait between disclosures.
-  if (state.emotion.openness < 0.35 && state.studentTurns - state.lastDisclosureTurn < 2) return null;
+  if (state.emotion.openness < 0.35 && state.studentTurns - state.lastDisclosureTurn < 2)
+    return null;
   return volunteerable[0] ?? null;
 }
 
@@ -77,11 +83,14 @@ export function mockClientTurn(params: {
   }
 
   // Some clients answer only the last of several questions.
-  const focusText = (f.stackedQuestions && analysis.lastQuestion ? analysis.lastQuestion : studentText).toLowerCase();
+  const focusText = (
+    f.stackedQuestions && analysis.lastQuestion ? analysis.lastQuestion : studentText
+  ).toLowerCase();
   const isFirstTurn = params.stateBefore.studentTurns === 0;
 
   if (f.judgemental) return { reply: line("defensive"), disclosedIds: [], lineKeys: used };
-  if (f.closing && !f.openQuestion) return { reply: line("closing"), disclosedIds: [], lineKeys: used };
+  if (f.closing && !f.openQuestion)
+    return { reply: line("closing"), disclosedIds: [], lineKeys: used };
 
   const parts: string[] = [];
   if (isFirstTurn) parts.push(line("openers"));
@@ -97,13 +106,20 @@ export function mockClientTurn(params: {
 
   const disclosure = chooseDisclosure(analysis, stateAfter, config, focusText);
   if (disclosure) {
-    if (f.closedQuestion && !f.openQuestion && stateAfter.emotion.openness < 0.45) parts.push(line("closedAnswer"));
+    if (f.closedQuestion && !f.openQuestion && stateAfter.emotion.openness < 0.45)
+      parts.push(line("closedAnswer"));
     parts.push(disclosure.content);
     return { reply: parts.join(" "), disclosedIds: [disclosure.id], lineKeys: used };
   }
 
   if (f.closedQuestion && !f.openQuestion) parts.push(line("closedAnswer"));
-  else if (!isFirstTurn && analysis.questionCount === 0 && !f.empathic && !f.reflective && !f.summarising)
+  else if (
+    !isFirstTurn &&
+    analysis.questionCount === 0 &&
+    !f.empathic &&
+    !f.reflective &&
+    !f.summarising
+  )
     parts.push(line(analysis.wordCount <= 3 ? "neutral" : "unsure"));
   else if (parts.length === 0 || (isFirstTurn && !f.openQuestion)) parts.push(line("neutral"));
   else if (!f.empathic && !f.reflective) parts.push(line("neutral"));

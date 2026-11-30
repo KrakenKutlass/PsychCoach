@@ -13,5 +13,11 @@ export const POST = route(async (req: Request, { params }: Ctx) => {
   const { id } = await params;
   const { session, assessmentStatus } = await completeSession(user.id, id);
   if (assessmentStatus === "PENDING") after(() => runAssessment(id));
-  return json({ sessionId: session.id, status: session.status, completedAt: session.completedAt?.toISOString() ?? null, durationSeconds: session.durationSeconds, assessmentStatus });
+  return json({
+    sessionId: session.id,
+    status: session.status,
+    completedAt: session.completedAt?.toISOString() ?? null,
+    durationSeconds: session.durationSeconds,
+    assessmentStatus,
+  });
 });

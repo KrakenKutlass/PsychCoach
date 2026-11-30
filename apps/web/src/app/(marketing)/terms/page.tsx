@@ -14,8 +14,14 @@ export default function TermsPage() {
       <div className="mt-8 space-y-4 leading-relaxed text-ink-700">
         <p>{TRAINING_DISCLAIMER}</p>
         <p>You must be 18 or over to create an account.</p>
-        <p>You agree not to enter information about real clients, patients or other identifiable people.</p>
-        <p>AI-generated content may be inaccurate. Feedback is educational reflection only and is not clinical advice.</p>
+        <p>
+          You agree not to enter information about real clients, patients or other identifiable
+          people.
+        </p>
+        <p>
+          AI-generated content may be inaccurate. Feedback is educational reflection only and is not
+          clinical advice.
+        </p>
         <p>{CRISIS_SIGNPOST}</p>
       </div>
     </article>

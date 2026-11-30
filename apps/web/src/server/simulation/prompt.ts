@@ -23,7 +23,9 @@ export function buildSimulatorPrompt(params: {
   const p = config.clientProfile;
   const parts = partitionDisclosures(state, config, studentText.toLowerCase());
   const list = (items: { id: string; content: string; topic: string }[]) =>
-    items.length ? items.map((i) => `- [${i.id}] (${i.topic}) ${i.content}`).join("\n") : "- (none)";
+    items.length
+      ? items.map((i) => `- [${i.id}] (${i.topic}) ${i.content}`).join("\n")
+      : "- (none)";
 
   return [
     `You are role-playing a FICTIONAL client in an educational counselling-skills simulation used by adult trainee practitioners. The person writing to you is a student practising their skills. Stay in character as the client throughout.`,
@@ -72,5 +74,8 @@ export function toChatHistory(
   const relevant = messages.filter((m) => m.speaker !== "SYSTEM").slice(-limit);
   // Providers expect the conversation to start with a user turn.
   while (relevant.length && relevant[0]!.speaker !== "STUDENT") relevant.shift();
-  return relevant.map((m) => ({ role: m.speaker === "STUDENT" ? "user" : "assistant", content: m.content }));
+  return relevant.map((m) => ({
+    role: m.speaker === "STUDENT" ? "user" : "assistant",
+    content: m.content,
+  }));
 }

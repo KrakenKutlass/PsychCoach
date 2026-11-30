@@ -18,20 +18,33 @@ export async function getMe(userId: string): Promise<MeDTO> {
       transcriptRetentionDays: effectiveRetentionDays(profile.transcriptRetentionDays),
       preferredMode: prefs.preferredMode === "VOICE" ? "VOICE" : "TEXT",
     },
-    retentionPolicy: { defaultDays: env().TRANSCRIPT_RETENTION_DAYS, maxDays: env().TRANSCRIPT_RETENTION_MAX_DAYS },
+    retentionPolicy: {
+      defaultDays: env().TRANSCRIPT_RETENTION_DAYS,
+      maxDays: env().TRANSCRIPT_RETENTION_MAX_DAYS,
+    },
   };
 }
 
-export async function updateMe(userId: string, input: z.infer<typeof UpdatePreferencesRequestSchema>) {
-  if (input.displayName) await prisma.user.update({ where: { id: userId }, data: { displayName: input.displayName } });
-  const current = await prisma.userProfile.upsert({ where: { userId }, create: { userId }, update: {} });
+export async function updateMe(
+  userId: string,
+  input: z.infer<typeof UpdatePreferencesRequestSchema>,
+) {
+  if (input.displayName)
+    await prisma.user.update({ where: { id: userId }, data: { displayName: input.displayName } });
+  const current = await prisma.userProfile.upsert({
+    where: { userId },
+    create: { userId },
+    update: {},
+  });
   const prefs = { ...((current.preferences ?? {}) as Record<string, unknown>) };
   if (input.preferredMode) prefs.preferredMode = input.preferredMode;
   await prisma.userProfile.update({
     where: { userId },
     data: {
       ...(input.experienceLevel ? { experienceLevel: input.experienceLevel } : {}),
-      ...(input.transcriptRetentionDays ? { transcriptRetentionDays: input.transcriptRetentionDays } : {}),
+      ...(input.transcriptRetentionDays
+        ? { transcriptRetentionDays: input.transcriptRetentionDays }
+        : {}),
       preferences: prefs as Prisma.InputJsonValue,
     },
   });
@@ -43,10 +56,19 @@ export async function exportUserData(userId: string) {
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: {
-      id: true, email: true, displayName: true, createdAt: true,
+      id: true,
+      email: true,
+      displayName: true,
+      createdAt: true,
       profile: true,
       subscription: { select: { plan: true, status: true, currentPeriodEnd: true } },
-      sessions: { include: { messages: { orderBy: { sequenceNumber: "asc" } }, assessment: true, scenario: { select: { title: true } } } },
+      sessions: {
+        include: {
+          messages: { orderBy: { sequenceNumber: "asc" } },
+          assessment: true,
+          scenario: { select: { title: true } },
+        },
+      },
       usageRecords: { select: { usageType: true, quantity: true, createdAt: true } },
     },
   });

@@ -31,7 +31,11 @@ export const SendMessageRequestSchema = z.object({
     .min(1, "Message cannot be empty")
     .max(MAX_MESSAGE_LENGTH, `Messages are limited to ${MAX_MESSAGE_LENGTH} characters`),
   /** Client-generated idempotency key so retries after network loss do not duplicate messages. */
-  clientMessageId: z.string().min(8).max(64).regex(/^[A-Za-z0-9_-]+$/),
+  clientMessageId: z
+    .string()
+    .min(8)
+    .max(64)
+    .regex(/^[A-Za-z0-9_-]+$/),
 });
 export type SendMessageRequest = z.infer<typeof SendMessageRequestSchema>;
 
@@ -41,7 +45,11 @@ export const VoiceTranscriptRequestSchema = z.object({
       z.object({
         speaker: z.enum(["STUDENT", "CLIENT"]),
         content: z.string().trim().min(1).max(MAX_MESSAGE_LENGTH),
-        clientMessageId: z.string().min(8).max(64).regex(/^[A-Za-z0-9_-]+$/),
+        clientMessageId: z
+          .string()
+          .min(8)
+          .max(64)
+          .regex(/^[A-Za-z0-9_-]+$/),
       }),
     )
     .min(1)
@@ -140,7 +148,12 @@ export type AssessmentStatus = z.infer<typeof AssessmentStatusSchema>;
 
 export const SessionSummaryDTOSchema = z.object({
   id: z.string(),
-  scenario: z.object({ id: z.string(), title: z.string(), slug: z.string(), difficulty: DifficultySchema }),
+  scenario: z.object({
+    id: z.string(),
+    title: z.string(),
+    slug: z.string(),
+    difficulty: DifficultySchema,
+  }),
   scenarioVersion: z.number(),
   status: SessionStatusSchema,
   interactionMode: InteractionModeSchema,
@@ -228,7 +241,9 @@ export const ProgressDTOSchema = z.object({
     practiceMinutes: z.number(),
     scenariosTried: z.number(),
   }),
-  weeklyActivity: z.array(z.object({ weekStart: z.string(), sessions: z.number(), minutes: z.number() })),
+  weeklyActivity: z.array(
+    z.object({ weekStart: z.string(), sessions: z.number(), minutes: z.number() }),
+  ),
   trendsAvailable: z.boolean(),
   dimensions: z.array(
     z.object({
@@ -236,7 +251,9 @@ export const ProgressDTOSchema = z.object({
       label: z.string(),
       assessedSessions: z.number(),
       latest: z.enum(INDICATORS).nullable(),
-      history: z.array(z.object({ sessionId: z.string(), date: z.string(), indicator: z.enum(INDICATORS) })),
+      history: z.array(
+        z.object({ sessionId: z.string(), date: z.string(), indicator: z.enum(INDICATORS) }),
+      ),
     }),
   ),
   practiseNext: z.array(
