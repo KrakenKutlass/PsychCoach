@@ -140,6 +140,16 @@ any `<think>…</think>` output is stripped and never shown to students. Small m
 return malformed feedback JSON; PsyCoach then falls back to the rule-based assessor and says so
 in the report. Live voice still requires OpenAI Realtime.
 
+**Still says "no AI provider configured"?**
+
+1. Open `/api/health`. If `providers.text.mock` is `true`, read `providers.text.issue` (e.g.
+   `AI_TEXT_PROVIDER=vllm needs AI_TEXT_MODEL`) or `configError` (an invalid value).
+2. Apply `.env` changes with `docker compose up -d` — `docker compose restart` does **not** re-read
+   `.env`. After pulling new code use `docker compose up -d --build`.
+3. Check the container sees the values: `docker compose exec web printenv | grep ^AI_`.
+4. Start a **new** session: each session keeps the mode it started in, so sessions begun in demo
+   mode stay in demo mode.
+
 Provider keys stay on the server. The browser and Android app only ever receive short-lived
 credentials (e.g. a ~10-minute realtime voice client secret).
 

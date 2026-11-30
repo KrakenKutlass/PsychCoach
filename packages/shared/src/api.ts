@@ -303,10 +303,16 @@ export const HealthDTOSchema = z.object({
   version: z.string(),
   database: z.enum(["ok", "error"]),
   providers: z.object({
-    text: z.object({ provider: z.string(), mock: z.boolean() }),
-    assessment: z.object({ provider: z.string(), mock: z.boolean() }),
+    text: z.object({ provider: z.string(), mock: z.boolean(), issue: z.string().optional() }),
+    assessment: z.object({
+      provider: z.string(),
+      mock: z.boolean(),
+      issue: z.string().optional(),
+    }),
     voice: z.object({ provider: z.string(), configured: z.boolean() }),
     billing: z.object({ configured: z.boolean() }),
   }),
+  /** Present when server environment variables fail validation (names only, never values). */
+  configError: z.string().optional(),
 });
 export type HealthDTO = z.infer<typeof HealthDTOSchema>;

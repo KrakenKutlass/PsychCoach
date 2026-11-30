@@ -245,6 +245,25 @@ export interface ProviderConfig {
   extraBody?: Record<string, unknown>;
 }
 
+/**
+ * Why a configured provider can't be used, as a short operator-facing hint (env var names only,
+ * never values). Null when the config is usable or no provider is set.
+ */
+export function providerConfigIssue(cfg: ProviderConfig, prefix = "AI_TEXT"): string | null {
+  const id = cfg.provider?.toLowerCase();
+  if (!id || id === "mock" || id === "none") return null;
+  if ((OPENAI_COMPATIBLE_ALIASES as readonly string[]).includes(id)) {
+    const missing = [!cfg.baseUrl && `${prefix}_BASE_URL`, !cfg.model && `${prefix}_MODEL`].filter(
+      Boolean,
+    );
+    return missing.length ? `${prefix}_PROVIDER=${id} needs ${missing.join(" and ")}` : null;
+  }
+  if (id !== "openai" && id !== "anthropic")
+    return `Unknown ${prefix}_PROVIDER "${id}" (use openai, anthropic or openai-compatible)`;
+  if (!cfg.apiKey) return `${prefix}_PROVIDER=${id} needs ${prefix}_API_KEY`;
+  return null;
+}
+
 export function createProvider(
   cfg: ProviderConfig,
   fetchImpl: FetchLike = fetch,

@@ -157,7 +157,10 @@ export async function getSessionDetail(
       ? {
           provider: "mock",
           mock: true,
-          label: "Offline demo simulator (rule-based, no AI provider configured)",
+          // Sessions keep the mode they started in; say so if AI has since been configured.
+          label: simulatorInfo().mock
+            ? "Offline demo simulator (rule-based, no AI provider configured)"
+            : "This session started in demo mode before an AI provider was configured. Start a new session to practise with the AI client",
         }
       : {
           provider: s.simulatorProvider,

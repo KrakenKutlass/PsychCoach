@@ -7,6 +7,7 @@ const BASE = {
 
 async function load(vars: Record<string, string>) {
   vi.resetModules();
+  vi.unstubAllEnvs();
   for (const [k, v] of Object.entries({ ...BASE, ...vars })) vi.stubEnv(k, v);
   return import("@/server/ai/config");
 }
@@ -72,6 +73,20 @@ describe("AI provider configuration from environment", () => {
       AI_TEXT_EXTRA_BODY: "[1,2]",
     });
     expect(() => bad.getSimulatorProvider()).toThrow(/AI_TEXT_EXTRA_BODY/);
+  });
+
+  it("explains why a configured provider falls back to demo mode", async () => {
+    const c = await load({
+      AI_TEXT_PROVIDER: "vllm",
+      AI_TEXT_BASE_URL: "http://utvllm.example:8000",
+    });
+    expect(c.providerIssues().text).toBe("AI_TEXT_PROVIDER=vllm needs AI_TEXT_MODEL");
+    const u = await load({ AI_TEXT_PROVIDER: "vlm" });
+    expect(u.providerIssues().text).toMatch(/Unknown AI_TEXT_PROVIDER "vlm"/);
+    const k = await load({ AI_TEXT_PROVIDER: "openai" });
+    expect(k.providerIssues().text).toBe("AI_TEXT_PROVIDER=openai needs AI_TEXT_API_KEY");
+    const none = await load({});
+    expect(none.providerIssues()).toEqual({ text: null, assessment: null });
   });
 
   it("rejects a malformed base URL at startup", async () => {
