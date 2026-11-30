@@ -108,12 +108,35 @@ All documented in [`.env.example`](.env.example). Key ones:
 | `AUTH_SECRET` | ≥32 chars, signs auth tokens/cookies |
 | `APP_URL` | Public URL (auth callbacks, Stripe redirects) |
 | `AI_TEXT_PROVIDER` / `AI_TEXT_API_KEY` / `AI_TEXT_MODEL` | `openai` or `anthropic`; blank = offline demo simulator |
+| `AI_TEXT_BASE_URL` / `AI_TEXT_TIMEOUT_MS` / `AI_TEXT_JSON_MODE` | Self-hosted/LAN models (see below) |
 | `AI_ASSESSMENT_*` | Optional separate assessor provider (defaults to the text provider) |
 | `AI_VOICE_PROVIDER` / `AI_VOICE_API_KEY` | `openai-realtime`; blank = voice disabled |
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` / `STRIPE_PRICE_PREMIUM_MONTHLY` | Billing; blank = demo mode |
 | `FREE_*` / `PREMIUM_*` | Plan allowances |
 | `TRANSCRIPT_RETENTION_DAYS` / `TRANSCRIPT_RETENTION_MAX_DAYS` | Retention policy |
 | `PSYCOACH_API_URL` | Android build-time public API URL |
+
+### Self-hosted models on your network
+
+Any OpenAI-compatible server works (Ollama, LM Studio, vLLM, llama.cpp `llama-server`, LocalAI,
+text-generation-webui). Add to `.env` and run `docker compose up -d`:
+
+```env
+AI_TEXT_PROVIDER=ollama                      # or openai-compatible / lmstudio / vllm / llamacpp / local
+AI_TEXT_BASE_URL=http://192.168.1.50:11434   # LAN address of the model server; /v1 is appended if no path
+AI_TEXT_MODEL=qwen2.5:14b-instruct           # model name as the server knows it
+# AI_TEXT_API_KEY=                           # only if your server requires one
+# AI_ASSESSMENT_MODEL=                       # optional: a different (e.g. larger) model for feedback
+```
+
+The model server must listen on the network, not just localhost (Ollama: `OLLAMA_HOST=0.0.0.0`;
+LM Studio: "Serve on local network"; llama.cpp: `--host 0.0.0.0`), and its port must be open in
+its firewall. The web container reaches LAN addresses through Docker's default bridge network;
+for a server on the Docker host itself use `http://host.docker.internal:<port>`. Check
+`/api/health`: `providers.text.provider` should read `openai-compatible` with `mock: false`.
+If the server rejects `response_format`, set `AI_TEXT_JSON_MODE=false`. Small models may
+return malformed feedback JSON; PsyCoach then falls back to the rule-based assessor and says so
+in the report. Live voice still requires OpenAI Realtime.
 
 Provider keys stay on the server. The browser and Android app only ever receive short-lived
 credentials (e.g. a ~10-minute realtime voice client secret).

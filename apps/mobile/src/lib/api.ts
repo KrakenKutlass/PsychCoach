@@ -43,6 +43,8 @@ interface RequestOptions<T> {
   /** Retry on network failure / 502 / 503. Only for idempotent calls. */
   retries?: number;
   auth?: boolean;
+  /** Per-request timeout override (ms). */
+  timeoutMs?: number;
 }
 
 export interface ApiClientOptions {
@@ -80,7 +82,7 @@ export class PsyCoachApi {
 
   private async raw(
     path: string,
-    init: { method: string; body?: unknown; auth: boolean },
+    init: { method: string; body?: unknown; auth: boolean; timeoutMs?: number },
   ): Promise<Response> {
     const headers: Record<string, string> = { accept: "application/json" };
     if (init.body !== undefined) headers["content-type"] = "application/json";
@@ -89,7 +91,7 @@ export class PsyCoachApi {
       if (token) headers.authorization = `Bearer ${token}`;
     }
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), this.timeoutMs);
+    const timer = setTimeout(() => controller.abort(), init.timeoutMs ?? this.timeoutMs);
     try {
       return await this.fetchImpl(`${this.baseUrl}${path}`, {
         method: init.method,
@@ -115,7 +117,12 @@ export class PsyCoachApi {
     for (let i = 0; i < attempts; i++) {
       if (i > 0) await this.sleep(400 * 2 ** (i - 1));
       try {
-        const res = await this.raw(path, { method, body: o.body, auth: o.auth ?? true });
+        const res = await this.raw(path, {
+          method,
+          body: o.body,
+          auth: o.auth ?? true,
+          timeoutMs: o.timeoutMs,
+        });
         const text = await res.text();
         let data: unknown = null;
         try {
@@ -261,6 +268,8 @@ export class PsyCoachApi {
       body: { content, clientMessageId },
       schema: SendMessageResponseSchema,
       retries: 2,
+      // Self-hosted models can take a while to reply.
+      timeoutMs: 150_000,
     });
   }
   completeSession(id: string) {

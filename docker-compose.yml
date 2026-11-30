@@ -49,6 +49,10 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-psycoach}:${POSTGRES_PASSWORD:-change-me}@db:5432/${POSTGRES_DB:-psycoach}
       # Must be set to a long random value outside local testing (see .env.example).
       AUTH_SECRET: ${AUTH_SECRET:-local-docker-only-secret-change-me-0123456789}
+    # Lets AI_TEXT_BASE_URL use http://host.docker.internal:<port> for a model server on the
+    # Docker host itself. Models elsewhere on the LAN are reachable by IP/hostname with no changes.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       db:
         condition: service_healthy

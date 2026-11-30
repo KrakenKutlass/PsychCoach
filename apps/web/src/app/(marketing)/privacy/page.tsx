@@ -59,11 +59,12 @@ export default function PrivacyPage() {
           <h2 className="mb-2 text-xl font-semibold">AI and third-party providers</h2>
           <p>
             When an AI provider is configured, your messages in a practice session are sent to that
-            provider (for example OpenAI or Anthropic) to generate the fictional client&apos;s
-            replies and your feedback. Voice practice streams microphone audio to the configured
-            realtime voice provider. Provider names, data-processing terms and regions must be
-            listed here before launch. Without a provider, PsyCoach runs an offline rule-based demo
-            simulator and nothing leaves the server.
+            provider (for example OpenAI or Anthropic, or a model hosted on the operator&apos;s own
+            network) to generate the fictional client&apos;s replies and your feedback. Voice
+            practice streams microphone audio to the configured realtime voice provider. Provider
+            names, data-processing terms and regions must be listed here before launch. Without a
+            provider, PsyCoach runs an offline rule-based demo simulator and nothing leaves the
+            server.
           </p>
         </section>
         <section>

@@ -69,10 +69,79 @@ describe("text provider adapters (mocked HTTP, no paid calls)", () => {
   });
 
   it("falls back to mock (null) when unconfigured or missing a key", () => {
-    expect(createProvider(undefined, "k", undefined)).toBeNull();
-    expect(createProvider("mock", "k", undefined)).toBeNull();
-    expect(createProvider("openai", undefined, undefined)).toBeNull();
-    expect(createProvider("openai", "k", undefined)?.id).toBe("openai");
+    expect(createProvider({ apiKey: "k" })).toBeNull();
+    expect(createProvider({ provider: "mock", apiKey: "k" })).toBeNull();
+    expect(createProvider({ provider: "openai" })).toBeNull();
+    expect(createProvider({ provider: "openai", apiKey: "k" })?.id).toBe("openai");
+  });
+
+  it("supports OpenAI-compatible servers on the local network without an API key", async () => {
+    const f = vi.fn().mockResolvedValue(ok({ choices: [{ message: { content: "{}" } }] }));
+    const p = createProvider(
+      { provider: "ollama", baseUrl: "http://192.168.1.50:11434", model: "llama3.1:8b" },
+      f,
+    );
+    expect(p?.id).toBe("openai-compatible");
+    await p!.complete({
+      system: "s",
+      messages: [{ role: "user", content: "hi" }],
+      maxTokens: 5,
+      json: true,
+    });
+    const [url, init] = f.mock.calls[0]!;
+    expect(url).toBe("http://192.168.1.50:11434/v1/chat/completions");
+    expect(init.headers.authorization).toBeUndefined();
+    expect(JSON.parse(init.body)).toMatchObject({
+      model: "llama3.1:8b",
+      stream: false,
+      response_format: { type: "json_object" },
+    });
+  });
+
+  it("keeps an explicit base path, sends an optional key, and can disable JSON mode", async () => {
+    const f = vi.fn().mockResolvedValue(ok({ choices: [{ message: { content: "{}" } }] }));
+    const p = createProvider(
+      {
+        provider: "openai-compatible",
+        baseUrl: "http://10.0.0.5:8000/custom/v1/",
+        model: "m",
+        apiKey: "local-key",
+        jsonMode: false,
+      },
+      f,
+    );
+    await p!.complete({ system: "sys", messages: [], maxTokens: 5, json: true });
+    const [url, init] = f.mock.calls[0]!;
+    expect(url).toBe("http://10.0.0.5:8000/custom/v1/chat/completions");
+    expect(init.headers.authorization).toBe("Bearer local-key");
+    const body = JSON.parse(init.body);
+    expect(body.response_format).toBeUndefined();
+    expect(body.messages[0].content).toContain("Respond with a single JSON object only.");
+  });
+
+  it("refuses an OpenAI-compatible provider without a base URL or model (falls back to demo)", () => {
+    expect(createProvider({ provider: "local", model: "m" })).toBeNull();
+    expect(createProvider({ provider: "local", baseUrl: "http://10.0.0.5:8000/v1" })).toBeNull();
+  });
+
+  it("uses the configured timeout for slow local models", async () => {
+    const f = vi.fn(
+      (_url: string, init: RequestInit) =>
+        new Promise<Response>((_, reject) => {
+          init.signal?.addEventListener("abort", () =>
+            reject(Object.assign(new Error("aborted"), { name: "AbortError" })),
+          );
+        }),
+    );
+    const p = createProvider(
+      { provider: "vllm", baseUrl: "http://10.0.0.5:8000/v1", model: "m", timeoutMs: 1000 },
+      f as unknown as typeof fetch,
+    );
+    const err = await p!
+      .complete({ system: "s", messages: [], maxTokens: 1, timeoutMs: 60_000 })
+      .catch((e) => e);
+    expect(err).toBeInstanceOf(ProviderError);
+    expect(err.message).toMatch(/timed out/);
   });
 
   it("extracts JSON from fenced or chatty model output", () => {

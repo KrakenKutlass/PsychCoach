@@ -121,7 +121,7 @@ questions, limitations and disclaimer. No numeric score.
 
 | Adapter | File | Config |
 | --- | --- | --- |
-| Text (simulator/assessor) | `server/ai/providers.ts` | `AI_TEXT_PROVIDER=openai\|anthropic`, `AI_TEXT_API_KEY`, `AI_TEXT_MODEL` |
+| Text (simulator/assessor) | `server/ai/providers.ts` | `AI_TEXT_PROVIDER=openai\|anthropic\|openai-compatible`, `AI_TEXT_API_KEY`, `AI_TEXT_MODEL`, `AI_TEXT_BASE_URL`, `AI_TEXT_TIMEOUT_MS`, `AI_TEXT_JSON_MODE` |
 | Voice (realtime) | `server/voice/provider.ts` | `AI_VOICE_PROVIDER=openai-realtime`, `AI_VOICE_API_KEY` |
 
 The voice adapter exchanges the server key for a short-lived client secret (≤10 min) scoped to the

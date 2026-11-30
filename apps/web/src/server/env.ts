@@ -7,6 +7,19 @@ const optional = z
   .optional()
   .transform((v) => (v && v.trim() !== "" ? v.trim() : undefined));
 
+const optionalUrl = optional.pipe(z.string().url().optional());
+const optionalInt = optional.pipe(
+  z
+    .string()
+    .regex(/^\d+$/, "must be a whole number of milliseconds")
+    .transform(Number)
+    .pipe(z.number().int().min(1000).max(1_800_000))
+    .optional(),
+);
+const optionalBool = optional.transform((v) =>
+  v === undefined ? undefined : !["false", "0", "no", "off"].includes(v.toLowerCase()),
+);
+
 const EnvSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   APP_URL: z.string().url().default("http://localhost:3000"),
@@ -21,9 +34,16 @@ const EnvSchema = z.object({
   AI_TEXT_PROVIDER: optional,
   AI_TEXT_API_KEY: optional,
   AI_TEXT_MODEL: optional,
+  /** OpenAI-compatible base URL, e.g. http://192.168.1.50:11434/v1 for Ollama on the LAN. */
+  AI_TEXT_BASE_URL: optionalUrl,
+  AI_TEXT_TIMEOUT_MS: optionalInt,
+  AI_TEXT_JSON_MODE: optionalBool,
   AI_ASSESSMENT_PROVIDER: optional,
   AI_ASSESSMENT_API_KEY: optional,
   AI_ASSESSMENT_MODEL: optional,
+  AI_ASSESSMENT_BASE_URL: optionalUrl,
+  AI_ASSESSMENT_TIMEOUT_MS: optionalInt,
+  AI_ASSESSMENT_JSON_MODE: optionalBool,
   AI_VOICE_PROVIDER: optional,
   AI_VOICE_API_KEY: optional,
   AI_VOICE_MODEL: optional,

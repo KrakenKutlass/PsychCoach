@@ -83,28 +83,67 @@ async function postJson(
   }
 }
 
+export interface ProviderOptions {
+  /** Base URL of the API, e.g. https://api.openai.com/v1 or http://192.168.1.50:11434/v1. */
+  baseUrl?: string;
+  /** Overrides each request's timeout (local models on modest hardware can be slow). */
+  timeoutMs?: number;
+  /** Send `response_format: json_object`. Disable for servers that reject it. Default true. */
+  jsonMode?: boolean;
+  /** Identifier recorded on sessions and shown in the UI. */
+  id?: string;
+}
+
+/**
+ * Ensures an OpenAI-style base URL ends in /v1 when no path was given
+ * (e.g. "http://host:11434" -> "http://host:11434/v1"); otherwise uses it as provided.
+ */
+export function normaliseBaseUrl(raw: string, fallbackPath = "/v1"): string {
+  const url = new URL(raw);
+  const path = url.pathname.replace(/\/+$/, "");
+  return `${url.origin}${path === "" ? fallbackPath : path}`;
+}
+
+/**
+ * OpenAI Chat Completions adapter. Also used for any OpenAI-compatible server
+ * (Ollama, LM Studio, vLLM, llama.cpp server, LocalAI...) via `baseUrl`; the API key is optional.
+ */
 export function createOpenAIProvider(
-  apiKey: string,
+  apiKey: string | undefined,
   model = "gpt-4.1-mini",
   fetchImpl: FetchLike = fetch,
+  opts: ProviderOptions = {},
 ): TextProvider {
+  const id = opts.id ?? "openai";
+  const endpoint = `${normaliseBaseUrl(opts.baseUrl ?? "https://api.openai.com/v1")}/chat/completions`;
+  const jsonMode = opts.jsonMode ?? true;
   return {
-    id: "openai",
+    id,
     model,
     async complete(req) {
       const data = await postJson(
         fetchImpl,
-        "https://api.openai.com/v1/chat/completions",
-        { authorization: `Bearer ${apiKey}` },
+        endpoint,
+        apiKey ? { authorization: `Bearer ${apiKey}` } : {},
         {
           model,
           max_tokens: req.maxTokens,
           temperature: req.temperature ?? 0.7,
-          messages: [{ role: "system", content: req.system }, ...req.messages],
-          ...(req.json ? { response_format: { type: "json_object" } } : {}),
+          stream: false,
+          messages: [
+            {
+              role: "system",
+              content:
+                req.json && !jsonMode
+                  ? `${req.system}\n\nRespond with a single JSON object only.`
+                  : req.system,
+            },
+            ...req.messages,
+          ],
+          ...(req.json && jsonMode ? { response_format: { type: "json_object" } } : {}),
         },
-        req.timeoutMs ?? 30_000,
-        "openai",
+        opts.timeoutMs ?? req.timeoutMs ?? 30_000,
+        id,
       );
       const choices = data.choices as { message?: { content?: string } }[] | undefined;
       const usage = data.usage as
@@ -124,14 +163,16 @@ export function createAnthropicProvider(
   apiKey: string,
   model = "claude-sonnet-5-5",
   fetchImpl: FetchLike = fetch,
+  opts: ProviderOptions = {},
 ): TextProvider {
+  const endpoint = `${normaliseBaseUrl(opts.baseUrl ?? "https://api.anthropic.com/v1")}/messages`;
   return {
     id: "anthropic",
     model,
     async complete(req) {
       const data = await postJson(
         fetchImpl,
-        "https://api.anthropic.com/v1/messages",
+        endpoint,
         { "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
         {
           model,
@@ -142,7 +183,7 @@ export function createAnthropicProvider(
             : req.system,
           messages: req.messages,
         },
-        req.timeoutMs ?? 30_000,
+        opts.timeoutMs ?? req.timeoutMs ?? 30_000,
         "anthropic",
       );
       const content = data.content as { type: string; text?: string }[] | undefined;
@@ -159,19 +200,57 @@ export function createAnthropicProvider(
   };
 }
 
+/** Provider names accepted for self-hosted OpenAI-compatible servers. */
+export const OPENAI_COMPATIBLE_ALIASES = [
+  "openai-compatible",
+  "local",
+  "ollama",
+  "lmstudio",
+  "vllm",
+  "llamacpp",
+  "localai",
+] as const;
+
+export interface ProviderConfig {
+  provider?: string;
+  apiKey?: string;
+  model?: string;
+  baseUrl?: string;
+  timeoutMs?: number;
+  jsonMode?: boolean;
+}
+
 export function createProvider(
-  provider: string | undefined,
-  apiKey: string | undefined,
-  model: string | undefined,
+  cfg: ProviderConfig,
+  fetchImpl: FetchLike = fetch,
 ): TextProvider | null {
-  const id = provider?.toLowerCase();
+  const id = cfg.provider?.toLowerCase();
   if (!id || id === "mock" || id === "none") return null;
-  if (!apiKey) {
+
+  if ((OPENAI_COMPATIBLE_ALIASES as readonly string[]).includes(id)) {
+    if (!cfg.baseUrl || !cfg.model) {
+      logger.warn("ai.provider_misconfigured", {
+        provider: id,
+        missing: [!cfg.baseUrl && "BASE_URL", !cfg.model && "MODEL"].filter(Boolean),
+      });
+      return null;
+    }
+    return createOpenAIProvider(cfg.apiKey, cfg.model, fetchImpl, {
+      id: "openai-compatible",
+      baseUrl: cfg.baseUrl,
+      // Local models are often slower than hosted APIs.
+      timeoutMs: cfg.timeoutMs ?? 120_000,
+      jsonMode: cfg.jsonMode,
+    });
+  }
+
+  if (!cfg.apiKey) {
     logger.warn("ai.provider_missing_key", { provider: id });
     return null;
   }
-  if (id === "openai") return createOpenAIProvider(apiKey, model);
-  if (id === "anthropic") return createAnthropicProvider(apiKey, model);
+  const opts = { baseUrl: cfg.baseUrl, timeoutMs: cfg.timeoutMs, jsonMode: cfg.jsonMode };
+  if (id === "openai") return createOpenAIProvider(cfg.apiKey, cfg.model, fetchImpl, opts);
+  if (id === "anthropic") return createAnthropicProvider(cfg.apiKey, cfg.model, fetchImpl, opts);
   logger.warn("ai.provider_unknown", { provider: id });
   return null;
 }

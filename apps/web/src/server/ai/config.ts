@@ -4,14 +4,33 @@ import { createProvider, type TextProvider } from "./providers";
 
 export function getSimulatorProvider(): TextProvider | null {
   const e = env();
-  return createProvider(e.AI_TEXT_PROVIDER, e.AI_TEXT_API_KEY, e.AI_TEXT_MODEL);
+  return createProvider({
+    provider: e.AI_TEXT_PROVIDER,
+    apiKey: e.AI_TEXT_API_KEY,
+    model: e.AI_TEXT_MODEL,
+    baseUrl: e.AI_TEXT_BASE_URL,
+    timeoutMs: e.AI_TEXT_TIMEOUT_MS,
+    jsonMode: e.AI_TEXT_JSON_MODE,
+  });
 }
 
+/**
+ * Feedback uses the text provider unless AI_ASSESSMENT_PROVIDER is set. Individual
+ * AI_ASSESSMENT_* values override the text ones; the text key and base URL are only reused when
+ * both point at the same provider, so a hosted key is never sent to a local server or vice versa.
+ */
 export function getAssessorProvider(): TextProvider | null {
   const e = env();
   const provider = e.AI_ASSESSMENT_PROVIDER ?? e.AI_TEXT_PROVIDER;
-  const key = e.AI_ASSESSMENT_API_KEY ?? e.AI_TEXT_API_KEY;
-  return createProvider(provider, key, e.AI_ASSESSMENT_MODEL ?? e.AI_TEXT_MODEL);
+  const sameProvider = !e.AI_ASSESSMENT_PROVIDER || e.AI_ASSESSMENT_PROVIDER === e.AI_TEXT_PROVIDER;
+  return createProvider({
+    provider,
+    apiKey: e.AI_ASSESSMENT_API_KEY ?? (sameProvider ? e.AI_TEXT_API_KEY : undefined),
+    model: e.AI_ASSESSMENT_MODEL ?? (sameProvider ? e.AI_TEXT_MODEL : undefined),
+    baseUrl: e.AI_ASSESSMENT_BASE_URL ?? (sameProvider ? e.AI_TEXT_BASE_URL : undefined),
+    timeoutMs: e.AI_ASSESSMENT_TIMEOUT_MS ?? (sameProvider ? e.AI_TEXT_TIMEOUT_MS : undefined),
+    jsonMode: e.AI_ASSESSMENT_JSON_MODE ?? (sameProvider ? e.AI_TEXT_JSON_MODE : undefined),
+  });
 }
 
 export function simulatorInfo() {
