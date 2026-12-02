@@ -18,7 +18,7 @@ type VoiceState =
 
 /**
  * Live voice via the provider's realtime WebRTC API, using a short-lived credential issued by our
- * backend. Raw audio flows browser <-> provider only; PsyCoach stores text transcripts, never audio.
+ * backend. Raw audio flows browser <-> provider only; PsychCoach stores text transcripts, never audio.
  */
 export function VoicePanel({
   sessionId,
@@ -206,10 +206,10 @@ export function VoicePanel({
       {state.kind === "explain" && (
         <div className="mt-3 space-y-3 text-sm">
           <Notice title="Microphone permission">
-            PsyCoach will ask your browser for microphone access so you can speak with the fictional
-            client. Audio is streamed to a third-party AI voice provider for real-time processing
-            and is not recorded by PsyCoach; only the text transcript is saved. You can stop at any
-            time and continue by text.
+            PsychCoach will ask your browser for microphone access so you can speak with the
+            fictional client. Audio is streamed to a third-party AI voice provider for real-time
+            processing and is not recorded by PsychCoach; only the text transcript is saved. You can
+            stop at any time and continue by text.
           </Notice>
           <div className="flex gap-2">
             <Button size="sm" onClick={() => void start()}>

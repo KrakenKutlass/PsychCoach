@@ -2,7 +2,7 @@
   "name": "psycoach",
   "private": true,
   "version": "0.1.0",
-  "description": "PsyCoach — educational simulation platform for psychotherapy and counselling students",
+  "description": "PsychCoach \u2014 educational simulation platform for psychotherapy and counselling students",
   "packageManager": "pnpm@10.28.0",
   "engines": {
     "node": ">=22"
@@ -25,7 +25,8 @@
     "db:reset": "prisma migrate reset --force",
     "retention:purge": "tsx scripts/purge-expired-transcripts.ts",
     "dev:grant-premium": "tsx scripts/dev-grant-premium.ts",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
+    "brand:assets": "tsx scripts/generate-brand-assets.ts"
   },
   "prisma": {
     "schema": "prisma/schema.prisma",
@@ -45,7 +46,8 @@
     "prisma": "6.19.3",
     "tsx": "^4.20.0",
     "typescript": "~5.9.3",
-    "typescript-eslint": "^8.46.0"
+    "typescript-eslint": "^8.46.0",
+    "@psycoach/ui": "workspace:*"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

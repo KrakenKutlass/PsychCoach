@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-# PsyCoach web + API (Next.js) — multi-stage production image.
+# PsychCoach web + API (Next.js) — multi-stage production image.
 # Build from the repository root:  docker build -f docker/web.Dockerfile -t psycoach-web .
 #
 # Behind a TLS-inspecting corporate proxy, pass its CA as a BuildKit secret (never stored in a layer):
@@ -45,6 +45,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-cert
 WORKDIR /app
 COPY --from=builder --chown=node:node /app/apps/web/.next/standalone ./
 COPY --from=builder --chown=node:node /app/apps/web/.next/static ./apps/web/.next/static
+COPY --from=builder --chown=node:node /app/apps/web/public ./apps/web/public
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=5 \

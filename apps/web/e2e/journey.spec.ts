@@ -12,7 +12,7 @@ test("student journey: register, browse, practise by text, end, view mocked feed
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill("e2e-password-123");
   await page.getByLabel("I confirm I am 18 or over.").check();
-  await page.getByText("I understand PsyCoach is an educational simulation").click();
+  await page.getByText("I understand PsychCoach is an educational simulation").click();
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/dashboard/);
   await expect(page.getByRole("heading", { name: /Welcome, E2E/ })).toBeVisible();

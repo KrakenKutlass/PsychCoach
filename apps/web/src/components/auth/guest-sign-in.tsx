@@ -51,7 +51,7 @@ export function GuestSignIn() {
           onChange={(e) => setOver18(e.target.checked)}
           className="mt-0.5 size-5 shrink-0 accent-lavender-600"
         />
-        <span>I confirm I am 18 or over and understand PsyCoach is a training simulation.</span>
+        <span>I confirm I am 18 or over and understand PsychCoach is a training simulation.</span>
       </label>
       <Button
         type="button"

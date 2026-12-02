@@ -63,8 +63,8 @@ function VoiceNotice({ sessionId }: { sessionId: string }) {
       {state === "explain" && (
         <>
           <Notice title="Microphone permission">
-            PsyCoach will ask for microphone access for voice practice. Audio is processed by a
-            third-party AI provider in real time and is never recorded by PsyCoach. Text mode is
+            PsychCoach will ask for microphone access for voice practice. Audio is processed by a
+            third-party AI provider in real time and is never recorded by PsychCoach. Text mode is
             always available.
           </Notice>
           <Button title="Allow microphone" onPress={enable} />
@@ -73,8 +73,8 @@ function VoiceNotice({ sessionId }: { sessionId: string }) {
       {state === "checking" && <Loading label="Checking voice availability" />}
       {state === "denied" && (
         <Notice tone="warning" title="Microphone blocked">
-          Enable microphone access for PsyCoach in Android Settings › Apps › PsyCoach › Permissions.
-          You can continue by text.
+          Enable microphone access for PsychCoach in Android Settings › Apps › PsychCoach ›
+          Permissions. You can continue by text.
         </Notice>
       )}
       {state === "result" && <Notice title="Voice">{message}</Notice>}
@@ -160,7 +160,7 @@ export default function SessionRoom() {
   function confirmEnd() {
     Alert.alert(
       "End this session?",
-      "You won't be able to send more messages. PsyCoach will prepare reflective feedback.",
+      "You won't be able to send more messages. PsychCoach will prepare reflective feedback.",
       [
         { text: "Keep talking", style: "cancel" },
         {

@@ -59,8 +59,8 @@ export function BillingActions({
         )}
       </div>
       <p className="text-xs text-ink-500">
-        Payments are handled securely by Stripe (test mode in development). PsyCoach never sees your
-        card details.
+        Payments are handled securely by Stripe (test mode in development). PsychCoach never sees
+        your card details.
       </p>
     </div>
   );

@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, Text, View } from "react-native";
+import { Image, KeyboardAvoidingView, Platform, Text, View } from "react-native";
 import { Link } from "expo-router";
+import logoMark from "../../assets/logo-mark.png";
 import { TRAINING_DISCLAIMER } from "@psycoach/shared";
 import { colors, spacing } from "@psycoach/ui";
 import { Button, Card, Checkbox, Field, Notice, Screen, t } from "@/components/ui";
@@ -64,7 +65,20 @@ export default function SignIn() {
             marginTop: spacing.xxl,
           }}
         >
-          <Text style={{ color: colors.white, fontSize: 30, fontWeight: "700" }}>PsyCoach</Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+            <Image
+              source={logoMark}
+              style={{ width: 52, height: 52 }}
+              accessibilityIgnoresInvertColors
+              accessible={false}
+            />
+            <Text
+              accessibilityRole="header"
+              style={{ color: colors.white, fontSize: 30, fontWeight: "700" }}
+            >
+              Psych<Text style={{ color: colors.teal500 }}>Coach</Text>
+            </Text>
+          </View>
           <Text style={{ color: colors.slate400, fontSize: 15 }}>
             Practise therapeutic conversations with fictional clients.
           </Text>

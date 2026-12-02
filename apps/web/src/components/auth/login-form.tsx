@@ -74,7 +74,7 @@ export function LoginForm() {
         Sign in
       </Button>
       <p className="text-center text-sm text-ink-500">
-        New to PsyCoach?{" "}
+        New to PsychCoach?{" "}
         <Link href="/register" className="font-medium text-lavender-600 hover:underline">
           Create an account
         </Link>

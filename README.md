@@ -1,10 +1,10 @@
-# PsyCoach
+# PsychCoach
 
 Educational simulation SaaS for psychotherapy and counselling students (18+). Students practise
 therapeutic conversations with **fictional** AI clients by text (and voice, where configured), then
 reflect on structured, **evidence-linked** feedback drawn from their own transcript.
 
-> PsyCoach is an educational simulation. It is **not** therapy, diagnosis, crisis support, clinical
+> PsychCoach is an educational simulation. It is **not** therapy, diagnosis, crisis support, clinical
 > supervision or a professional qualification, and its feedback does not measure clinical competence.
 
 | Part | Tech | Location |
@@ -145,7 +145,7 @@ for a server on the Docker host itself use `http://host.docker.internal:<port>`.
 If the server rejects `response_format`, set `AI_TEXT_JSON_MODE=false`. For "thinking" models
 (e.g. Qwen3 on vLLM) set `AI_TEXT_EXTRA_BODY={"chat_template_kwargs":{"enable_thinking":false}}`;
 any `<think>…</think>` output is stripped and never shown to students. Small models may
-return malformed feedback JSON; PsyCoach then falls back to the rule-based assessor and says so
+return malformed feedback JSON; PsychCoach then falls back to the rule-based assessor and says so
 in the report. Live voice still requires OpenAI Realtime.
 
 **Still says "no AI provider configured"?**
@@ -160,6 +160,13 @@ in the report. Live voice still requires OpenAI Realtime.
 
 Provider keys stay on the server. The browser and Android app only ever receive short-lived
 credentials (e.g. a ~10-minute realtime voice client secret).
+
+## Brand assets
+
+The logo (two people forming an infinity loop, with a speech bubble) is defined once in
+`packages/ui/src/brand.ts`. `pnpm brand:assets` regenerates everything from it: SVG masters in
+`packages/ui/brand/`, the web favicon (`favicon.ico` 16/32/48 + `icon.svg`), Apple touch icon,
+web-app manifest icons (192/512 + maskable), and the Android launcher, adaptive and splash images.
 
 ## Documentation
 

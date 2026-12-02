@@ -27,9 +27,9 @@ export default async function SettingsPage() {
         <PrivacySettings me={me} />
         {me.user.isGuest ? <GuestAccount /> : <SecuritySettings />}
         <Card className="text-sm text-ink-700">
-          <h2 className="mb-2 font-semibold text-ink-900">About PsyCoach</h2>
+          <h2 className="mb-2 font-semibold text-ink-900">About PsychCoach</h2>
           <p>
-            PsyCoach is an educational simulation, not a therapy or crisis service.{" "}
+            PsychCoach is an educational simulation, not a therapy or crisis service.{" "}
             {CRISIS_SIGNPOST}
           </p>
           <p className="mt-2">

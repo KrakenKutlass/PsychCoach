@@ -15,7 +15,7 @@ export default function LearnPage() {
         description="Short, original introductions to core counselling skills, with further reading."
       />
       <Notice tone="demo" className="mb-8" title="Sample educational content">
-        These articles are introductory summaries written for PsyCoach. They are not accredited
+        These articles are introductory summaries written for PsychCoach. They are not accredited
         course material and don&apos;t replace your programme&apos;s teaching or supervision.
       </Notice>
       <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">

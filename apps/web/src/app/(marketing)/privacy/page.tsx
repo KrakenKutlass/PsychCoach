@@ -22,7 +22,7 @@ export default function PrivacyPage() {
       </Notice>
       <div className="mt-8 space-y-8 leading-relaxed text-ink-700">
         <section>
-          <h2 className="mb-2 text-xl font-semibold">What PsyCoach is</h2>
+          <h2 className="mb-2 text-xl font-semibold">What PsychCoach is</h2>
           <p>{TRAINING_DISCLAIMER}</p>
         </section>
         <section>
@@ -50,7 +50,7 @@ export default function PrivacyPage() {
           <ul className="list-disc space-y-1 pl-5">
             <li>
               Raw audio from voice sessions. Audio is streamed to the voice provider for real-time
-              processing and is not recorded by PsyCoach.
+              processing and is not recorded by PsychCoach.
             </li>
             <li>Real client information. {NO_REAL_CLIENT_DATA_NOTICE}</li>
           </ul>
@@ -63,7 +63,7 @@ export default function PrivacyPage() {
             network) to generate the fictional client&apos;s replies and your feedback. Voice
             practice streams microphone audio to the configured realtime voice provider. Provider
             names, data-processing terms and regions must be listed here before launch. Without a
-            provider, PsyCoach runs an offline rule-based demo simulator and nothing leaves the
+            provider, PsychCoach runs an offline rule-based demo simulator and nothing leaves the
             server.
           </p>
         </section>

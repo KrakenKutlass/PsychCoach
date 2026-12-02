@@ -1,4 +1,4 @@
-// PsyCoach database schema (PostgreSQL).
+// PsychCoach database schema (PostgreSQL).
 // Auth tables (User, AuthSession, Account, Verification) follow the Better Auth model shape.
 // All user-owned records cascade on user deletion so the account-deletion workflow removes them.
 

@@ -16,8 +16,8 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
 
   async function submit() {
-    if (!over18) return setError("PsyCoach is for adults. Please confirm you are 18 or over.");
-    if (!ack) return setError("Please confirm you understand PsyCoach is a training simulation.");
+    if (!over18) return setError("PsychCoach is for adults. Please confirm you are 18 or over.");
+    if (!ack) return setError("Please confirm you understand PsychCoach is a training simulation.");
     if (password.length < 10) return setError("Use a password of at least 10 characters.");
     setLoading(true);
     setError(null);
@@ -53,7 +53,7 @@ export default function Register() {
       <Checkbox
         checked={ack}
         onChange={setAck}
-        label={`I understand PsyCoach is an educational simulation, not therapy or supervision. ${NO_REAL_CLIENT_DATA_NOTICE}`}
+        label={`I understand PsychCoach is an educational simulation, not therapy or supervision. ${NO_REAL_CLIENT_DATA_NOTICE}`}
       />
       <Button
         title="Create account"

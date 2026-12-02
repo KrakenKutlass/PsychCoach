@@ -1,35 +1,44 @@
 import Link from "next/link";
 import { TRAINING_DISCLAIMER } from "@psycoach/shared";
+import { brandMarkSvg, markPalettes } from "@psycoach/ui";
 
-export function LogoMark({ className = "size-8" }: { className?: string }) {
+/**
+ * The PsychCoach mark (two people forming an infinity loop, with a speech bubble).
+ * `surface` is the background it sits on. The SVG comes from @psycoach/ui, the single source for
+ * the logo and all generated icons, and is a static trusted string.
+ */
+export function LogoMark({
+  className = "size-10",
+  surface = "light",
+  bubble = true,
+}: {
+  className?: string;
+  surface?: "light" | "dark";
+  bubble?: boolean;
+}) {
   return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden>
-      <rect width="32" height="32" rx="9" fill="#111a2e" />
-      <path
-        d="M9 19.5c0-4.7 3.1-8.5 7-8.5s7 3.8 7 8.5"
-        fill="none"
-        stroke="#a79de0"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-      />
-      <circle cx="12.5" cy="21.5" r="2" fill="#3a9d95" />
-      <circle cx="19.5" cy="21.5" r="2" fill="#e4ebf8" />
-    </svg>
+    <span
+      aria-hidden
+      className={`inline-block shrink-0 [&>svg]:size-full ${className}`}
+      dangerouslySetInnerHTML={{ __html: brandMarkSvg(markPalettes[surface], { bubble }) }}
+    />
   );
 }
 
 export function Logo({ href = "/", tone = "dark" }: { href?: string; tone?: "dark" | "light" }) {
+  // tone = text colour: "light" text is used on navy surfaces.
+  const onNavy = tone === "light";
   return (
     <Link
       href={href}
-      className="inline-flex items-center gap-2.5 rounded-lg"
-      aria-label="PsyCoach home"
+      className="inline-flex items-center gap-2 rounded-lg"
+      aria-label="PsychCoach home"
     >
-      <LogoMark />
+      <LogoMark surface={onNavy ? "dark" : "light"} />
       <span
-        className={`font-serif text-xl font-semibold tracking-tight ${tone === "light" ? "text-white" : "text-ink-900"}`}
+        className={`font-serif text-xl font-semibold tracking-tight ${onNavy ? "text-white" : "text-ink-900"}`}
       >
-        PsyCoach
+        Psych<span className={onNavy ? "text-teal-500" : "text-teal-600"}>Coach</span>
       </span>
     </Link>
   );

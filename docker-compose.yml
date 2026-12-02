@@ -1,4 +1,4 @@
-# PsyCoach local / production-like stack:  docker compose up --build
+# PsychCoach local / production-like stack:  docker compose up --build
 # Web app: http://localhost:3000   (health: http://localhost:3000/api/health)
 name: psycoach
 

@@ -48,7 +48,7 @@ export default function LandingPage() {
               </LinkButton>
             </div>
             <p className="mt-6 max-w-lg text-xs text-slate-400">
-              PsyCoach is an educational simulation. It is not therapy, diagnosis, crisis support,
+              PsychCoach is an educational simulation. It is not therapy, diagnosis, crisis support,
               clinical supervision or a qualification.
             </p>
           </div>

@@ -10,7 +10,7 @@ const apiUrl = process.env.PSYCOACH_API_URL ?? "http://10.0.2.2:3000";
 const androidPackage = process.env.PSYCOACH_ANDROID_PACKAGE ?? "com.psycoach.app";
 
 const config: ExpoConfig = {
-  name: "PsyCoach",
+  name: "PsychCoach",
   slug: "psycoach",
   scheme: "psycoach",
   version: "0.1.0",
@@ -27,7 +27,7 @@ const config: ExpoConfig = {
       "android.permission.INTERNET",
       "android.permission.ACCESS_NETWORK_STATE",
     ],
-    // Least privilege: drop permissions merged in by libraries that PsyCoach doesn't use.
+    // Least privilege: drop permissions merged in by libraries that PsychCoach doesn't use.
     blockedPermissions: [
       "android.permission.READ_EXTERNAL_STORAGE",
       "android.permission.WRITE_EXTERNAL_STORAGE",
@@ -47,7 +47,7 @@ const config: ExpoConfig = {
       "expo-audio",
       {
         microphonePermission:
-          "PsyCoach uses your microphone only during voice practice sessions with a fictional client. Audio is processed in real time and never recorded by PsyCoach.",
+          "PsychCoach uses your microphone only during voice practice sessions with a fictional client. Audio is processed in real time and never recorded by PsychCoach.",
       },
     ],
     [

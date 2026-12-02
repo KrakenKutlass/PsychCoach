@@ -7,7 +7,7 @@ export default function Index() {
   if (status === "loading")
     return (
       <Screen>
-        <Loading label="Starting PsyCoach" />
+        <Loading label="Starting PsychCoach" />
       </Screen>
     );
   return <Redirect href={status === "signedIn" ? "/(tabs)" : "/(auth)/sign-in"} />;

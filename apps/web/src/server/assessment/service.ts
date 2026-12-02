@@ -103,7 +103,7 @@ export async function runAssessment(
         });
         report = mockAssess({ config, transcript, disclosedIds: state.disclosed });
         report.limitations.unshift(
-          "The AI assessor was unavailable or returned invalid output, so PsyCoach's offline rule-based feedback was used instead.",
+          "The AI assessor was unavailable or returned invalid output, so PsychCoach's offline rule-based feedback was used instead.",
         );
       }
     } else {

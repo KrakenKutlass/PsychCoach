@@ -40,7 +40,7 @@ function createAuth() {
   const rateLimitEnabled = e.RATE_LIMIT_DISABLED !== "true";
 
   return betterAuth({
-    appName: "PsyCoach",
+    appName: "PsychCoach",
     baseURL: e.APP_URL,
     secret: e.AUTH_SECRET,
     trustedOrigins,
@@ -102,7 +102,7 @@ function createAuth() {
           const body = (ctx.body ?? {}) as { over18Confirmed?: unknown };
           if (body.over18Confirmed !== true) {
             throw new APIError("BAD_REQUEST", {
-              message: "PsyCoach is for adults. Please confirm you are 18 or over.",
+              message: "PsychCoach is for adults. Please confirm you are 18 or over.",
             });
           }
         }
@@ -110,7 +110,7 @@ function createAuth() {
           const body = (ctx.body ?? {}) as { over18Confirmed?: unknown };
           if (body.over18Confirmed !== true) {
             throw new APIError("BAD_REQUEST", {
-              message: "PsyCoach is for adults. Please confirm you are 18 or over.",
+              message: "PsychCoach is for adults. Please confirm you are 18 or over.",
             });
           }
         }

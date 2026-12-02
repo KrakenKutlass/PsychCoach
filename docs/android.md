@@ -3,7 +3,7 @@
 Native Expo / React Native app (not a web wrapper) using the same backend and contract as the web app.
 
 - Application ID: `com.psycoach.app` (override with `PSYCOACH_ANDROID_PACKAGE`)
-- App name: PsyCoach; placeholder brand icon, adaptive icon and splash in `assets/`
+- App name: PsychCoach; placeholder brand icon, adaptive icon and splash in `assets/`
 - API base URL: build-time `PSYCOACH_API_URL` (public value only; default `http://10.0.2.2:3000`,
   the Android emulator's alias for the host machine). Cleartext HTTP is only enabled when the URL is `http://`.
 - Auth: Better Auth bearer token (`set-auth-token` header) stored in `expo-secure-store`
@@ -70,9 +70,9 @@ Install on a device/emulator: `adb install -r app-release.apk`.
 - `expo prebuild` generates the native project with the expected application id and permissions.
 - `scripts/build-apk-local.sh` produced `app-release.apk` (arm64-v8a, ~31 MB) in ~13 minutes on a
   4-core Linux machine. `aapt2 dump badging` confirms `package=com.psycoach.app`,
-  `versionName=0.1.0`, `targetSdkVersion=36`, label "PsyCoach", `RECORD_AUDIO`; `apksigner`
+  `versionName=0.1.0`, `targetSdkVersion=36`, label "PsychCoach", `RECORD_AUDIO`; `apksigner`
   showed the first build was signed with the Android **debug** certificate; the script now signs
-  with a release keystore instead (verified: `CN=PsyCoach`, `usesCleartextTraffic=false` with an HTTPS URL).
+  with a release keystore instead (verified: `CN=PsychCoach`, `usesCleartextTraffic=false` with an HTTPS URL).
 - The APK was **not** installed or run on a device/emulator in this environment.
 
 ## Not yet implemented on Android

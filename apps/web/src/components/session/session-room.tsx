@@ -425,7 +425,7 @@ export function SessionRoom({
               End this session?
             </h2>
             <p className="mt-2 text-sm text-ink-700">
-              You won&apos;t be able to send more messages. PsyCoach will prepare reflective
+              You won&apos;t be able to send more messages. PsychCoach will prepare reflective
               feedback from your transcript.
               {studentCount < 3 &&
                 " With fewer than three messages there may not be enough evidence for much feedback."}

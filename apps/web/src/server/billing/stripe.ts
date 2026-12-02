@@ -15,7 +15,7 @@ export function getStripe(): Stripe {
       "billing_not_configured",
       "Billing is not configured in this environment (demo mode).",
     );
-  if (!client) client = new Stripe(key, { appInfo: { name: "PsyCoach" } });
+  if (!client) client = new Stripe(key, { appInfo: { name: "PsychCoach" } });
   return client;
 }
 

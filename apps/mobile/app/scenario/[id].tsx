@@ -103,7 +103,7 @@ export default function ScenarioDetail() {
       {s.locked ? (
         <Card>
           <Notice title="Premium scenario">
-            This scenario is part of PsyCoach Premium. Subscriptions are managed on the website.
+            This scenario is part of PsychCoach Premium. Subscriptions are managed on the website.
           </Notice>
           <Button
             title="View plans on the web"

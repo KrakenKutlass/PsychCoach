@@ -81,7 +81,7 @@ export async function getMonthlyUsage(userId: string, now = new Date()) {
 
 export function assertScenarioAccess(ent: Entitlements, tier: AccessTier) {
   if (!canAccessScenario(ent.limits, tier)) {
-    throw new HttpError(402, "upgrade_required", "This scenario is part of PsyCoach Premium.");
+    throw new HttpError(402, "upgrade_required", "This scenario is part of PsychCoach Premium.");
   }
 }
 

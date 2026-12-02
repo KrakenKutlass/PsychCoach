@@ -1,6 +1,6 @@
 import Constants from "expo-constants";
 import * as SecureStore from "expo-secure-store";
-import { PsyCoachApi, type TokenStore } from "./api";
+import { PsychCoachApi, type TokenStore } from "./api";
 
 const TOKEN_KEY = "psycoach.session-token";
 
@@ -21,7 +21,7 @@ export function setUnauthorizedHandler(fn: (() => void) | null) {
   unauthorizedHandler = fn;
 }
 
-export const api = new PsyCoachApi({
+export const api = new PsychCoachApi({
   baseUrl: API_URL,
   tokenStore: secureTokenStore,
   onUnauthorized: () => unauthorizedHandler?.(),

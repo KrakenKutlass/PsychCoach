@@ -57,8 +57,8 @@ export default async function DashboardPage() {
               </h2>
               <p className="mt-1 text-sm text-ink-700">
                 Pick a scenario, read the fictional client&apos;s briefing, and hold a 10–20 minute
-                conversation. When you end the session, PsyCoach generates reflective feedback from
-                your transcript. {TRAINING_DISCLAIMER}
+                conversation. When you end the session, PsychCoach generates reflective feedback
+                from your transcript. {TRAINING_DISCLAIMER}
               </p>
             </div>
             <LinkButton href={`/scenarios/${recommended[0]?.slug ?? ""}`} variant="accent">

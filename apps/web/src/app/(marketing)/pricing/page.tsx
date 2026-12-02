@@ -93,8 +93,8 @@ export default function PricingPage() {
       </div>
       <p className="mx-auto mt-10 max-w-2xl text-center text-xs text-ink-500">
         Allowances are fair-use limits that keep AI costs sustainable; voice is never unlimited. You
-        can cancel at any time from the billing page. PsyCoach is an educational simulation and does
-        not certify clinical competence.
+        can cancel at any time from the billing page. PsychCoach is an educational simulation and
+        does not certify clinical competence.
       </p>
     </div>
   );

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds an installable PsyCoach APK locally without EAS (Linux, JDK 17+).
+# Builds an installable PsychCoach APK locally without EAS (Linux, JDK 17+).
 # Usage: PSYCOACH_API_URL=https://your-api.example scripts/build-apk-local.sh
 # Output: apps/mobile/android/app/build/outputs/apk/release/app-release.apk
 #
@@ -45,7 +45,7 @@ if [ -z "${PSYCOACH_KEYSTORE:-}" ]; then
     pw="$(openssl rand -base64 24 | tr -d '/+=')"
     keytool -genkeypair -noprompt -keystore "$PSYCOACH_KEYSTORE" -storetype PKCS12 -alias psycoach \
       -keyalg RSA -keysize 3072 -validity 10000 -storepass "$pw" -keypass "$pw" \
-      -dname "CN=PsyCoach, O=PsyCoach" > /dev/null
+      -dname "CN=PsychCoach, O=PsychCoach" > /dev/null
     printf 'PSYCOACH_KEYSTORE_PASSWORD=%s\nPSYCOACH_KEY_ALIAS=psycoach\nPSYCOACH_KEY_PASSWORD=%s\n' "$pw" "$pw" > "$KDIR/keystore.env"
     chmod 600 "$PSYCOACH_KEYSTORE" "$KDIR/keystore.env"
   fi

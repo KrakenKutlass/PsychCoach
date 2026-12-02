@@ -62,10 +62,10 @@ const AuthResponseSchema = z.object({
 });
 
 /**
- * Typed client for the shared PsyCoach backend. Uses `Authorization: Bearer` (never cookies) and
+ * Typed client for the shared PsychCoach backend. Uses `Authorization: Bearer` (never cookies) and
  * validates every response against the same Zod contract as the web app.
  */
-export class PsyCoachApi {
+export class PsychCoachApi {
   private fetchImpl: typeof fetch;
   private timeoutMs: number;
   private sleep: (ms: number) => Promise<void>;
@@ -103,7 +103,7 @@ export class PsyCoachApi {
       throw new ApiError(
         0,
         "network_error",
-        "Can't reach PsyCoach. Check your connection and try again.",
+        "Can't reach PsychCoach. Check your connection and try again.",
       );
     } finally {
       clearTimeout(timer);

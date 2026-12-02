@@ -232,7 +232,7 @@ export function ReportView({
         <Sparkles aria-hidden className="mb-3 size-8 text-lavender-500" />
         <h2 className="font-semibold">Preparing your reflective feedback…</h2>
         <p className="mt-1 max-w-md text-sm text-ink-500">
-          PsyCoach is reading your transcript and linking observations to specific messages. This
+          PsychCoach is reading your transcript and linking observations to specific messages. This
           usually takes a few seconds.
         </p>
         <div className="mt-4">

@@ -136,7 +136,7 @@ export function PrivacySettings({ me }: { me: MeDTO }) {
       <div>
         <h2 className="font-semibold">Privacy &amp; data</h2>
         <p className="mt-1 text-sm text-ink-500">
-          PsyCoach never stores raw audio. Transcripts and feedback are kept until you delete them
+          PsychCoach never stores raw audio. Transcripts and feedback are kept until you delete them
           or the retention period ends.
         </p>
       </div>

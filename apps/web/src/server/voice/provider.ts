@@ -8,7 +8,7 @@ import type { SimulationState } from "../simulation/state";
 /**
  * Voice provider adapter. Issues SHORT-LIVED client credentials only; the permanent provider key
  * never leaves the server. Raw audio is streamed directly between the client and the provider and
- * is never stored by PsyCoach; only text transcripts are persisted.
+ * is never stored by PsychCoach; only text transcripts are persisted.
  */
 export interface VoiceCredential {
   provider: string;
@@ -30,7 +30,7 @@ export interface VoiceProvider {
 
 export const VOICE_DISCLOSURE =
   "Voice practice streams your microphone audio to a third-party AI provider (OpenAI) for real-time processing. " +
-  "PsyCoach does not record or store audio; only the text transcript is saved to your session history.";
+  "PsychCoach does not record or store audio; only the text transcript is saved to your session history.";
 
 export function createOpenAIRealtimeProvider(
   apiKey: string,

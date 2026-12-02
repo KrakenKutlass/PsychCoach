@@ -1,6 +1,6 @@
 /**
  * Sample learning-centre content. Summaries are original educational overviews written for
- * PsyCoach; they are introductory and are not a substitute for accredited course material.
+ * PsychCoach; they are introductory and are not a substitute for accredited course material.
  * Further reading lists well-known published works; check editions with your institution.
  */
 export interface LearnArticle {
@@ -180,7 +180,7 @@ export const LEARN_ARTICLES: LearnArticle[] = [
         ],
       },
       {
-        heading: "Using PsyCoach feedback",
+        heading: "Using PsychCoach feedback",
         body: [
           "Treat the automated feedback as one perspective to reflect on, not a verdict. Compare it with your own recollection, and bring questions to your tutor or supervisor.",
         ],
@@ -216,7 +216,7 @@ export const LEARN_ARTICLES: LearnArticle[] = [
       {
         heading: "In this simulator",
         body: [
-          "PsyCoach scenarios are fictional and exclude crisis presentations in this MVP. In real practice, risk assessment and crisis procedures must follow your placement's policy and your supervisor's guidance.",
+          "PsychCoach scenarios are fictional and exclude crisis presentations in this MVP. In real practice, risk assessment and crisis procedures must follow your placement's policy and your supervisor's guidance.",
         ],
       },
     ],

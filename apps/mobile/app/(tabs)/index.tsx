@@ -71,7 +71,7 @@ export default function Dashboard() {
                   {usage.limits.reportDetail === "full" ? "detailed" : "basic"} feedback
                 </Text>
                 {usage.plan === "free" && (
-                  <Text style={t.small}>Upgrades are managed on the PsyCoach website.</Text>
+                  <Text style={t.small}>Upgrades are managed on the PsychCoach website.</Text>
                 )}
               </Card>
               <Text style={t.h2}>Recommended</Text>

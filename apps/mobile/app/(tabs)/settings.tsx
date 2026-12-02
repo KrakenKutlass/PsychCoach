@@ -69,13 +69,13 @@ export default function Settings() {
           title="Export data / delete account (web)"
           variant="ghost"
           onPress={() => Linking.openURL(`${API_URL}/settings`)}
-          accessibilityHint="Opens the PsyCoach website"
+          accessibilityHint="Opens the PsychCoach website"
         />
       </Card>
       <Card>
         <Text style={t.h2}>Subscription</Text>
         <Text style={t.small}>
-          Plans are managed on the PsyCoach website. Your plan applies on both web and Android.
+          Plans are managed on the PsychCoach website. Your plan applies on both web and Android.
         </Text>
         <Button
           title="Open billing on the web"

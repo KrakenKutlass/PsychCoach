@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { ApiError, PsyCoachApi, newClientMessageId, type TokenStore } from "../src/lib/api";
+import { ApiError, PsychCoachApi, newClientMessageId, type TokenStore } from "../src/lib/api";
 
 function memoryStore(initial: string | null = null): TokenStore & { value: string | null } {
   const s = {
@@ -50,7 +50,7 @@ describe("mobile API client", () => {
         ),
       )
       .mockResolvedValueOnce(json(200, usage));
-    const api = new PsyCoachApi({ baseUrl: "http://api.test/", tokenStore: store, fetchImpl });
+    const api = new PsychCoachApi({ baseUrl: "http://api.test/", tokenStore: store, fetchImpl });
 
     await api.signIn("a@b.c", "password123");
     expect(store.value).toBe("tok_header");
@@ -74,7 +74,7 @@ describe("mobile API client", () => {
         { "set-auth-token": "guest_tok" },
       ),
     );
-    const api = new PsyCoachApi({ baseUrl: "http://api.test", tokenStore: store, fetchImpl });
+    const api = new PsychCoachApi({ baseUrl: "http://api.test", tokenStore: store, fetchImpl });
     await api.signInAsGuest();
     expect(fetchImpl.mock.calls[0]![0]).toBe("http://api.test/api/auth/sign-in/anonymous");
     expect(JSON.parse(fetchImpl.mock.calls[0]![1].body)).toEqual({ over18Confirmed: true });
@@ -83,7 +83,7 @@ describe("mobile API client", () => {
 
   it("validates responses against the shared contract", async () => {
     const fetchImpl = vi.fn().mockResolvedValue(json(200, { ...usage, plan: "platinum" }));
-    const api = new PsyCoachApi({
+    const api = new PsychCoachApi({
       baseUrl: "http://api.test",
       tokenStore: memoryStore("t"),
       fetchImpl,
@@ -96,7 +96,7 @@ describe("mobile API client", () => {
       .fn()
       .mockRejectedValueOnce(new TypeError("Network request failed"))
       .mockResolvedValueOnce(json(200, usage));
-    const api = new PsyCoachApi({
+    const api = new PsychCoachApi({
       baseUrl: "http://api.test",
       tokenStore: memoryStore("t"),
       fetchImpl,
@@ -108,7 +108,7 @@ describe("mobile API client", () => {
 
   it("surfaces a network error after exhausting retries", async () => {
     const fetchImpl = vi.fn().mockRejectedValue(new TypeError("offline"));
-    const api = new PsyCoachApi({
+    const api = new PsychCoachApi({
       baseUrl: "http://api.test",
       tokenStore: memoryStore("t"),
       fetchImpl,
@@ -122,7 +122,7 @@ describe("mobile API client", () => {
 
   it("does not retry non-idempotent session creation", async () => {
     const fetchImpl = vi.fn().mockRejectedValue(new TypeError("offline"));
-    const api = new PsyCoachApi({
+    const api = new PsychCoachApi({
       baseUrl: "http://api.test",
       tokenStore: memoryStore("t"),
       fetchImpl,
@@ -152,7 +152,7 @@ describe("mobile API client", () => {
           limits: { maxStudentMessages: 30, studentMessagesUsed: 1 },
         }),
       );
-    const api = new PsyCoachApi({
+    const api = new PsychCoachApi({
       baseUrl: "http://api.test",
       tokenStore: memoryStore("t"),
       fetchImpl,
@@ -172,7 +172,7 @@ describe("mobile API client", () => {
       .mockResolvedValue(
         json(401, { error: { code: "unauthorized", message: "Please sign in to continue." } }),
       );
-    const api = new PsyCoachApi({
+    const api = new PsychCoachApi({
       baseUrl: "http://api.test",
       tokenStore: memoryStore("t"),
       fetchImpl,
@@ -186,7 +186,7 @@ describe("mobile API client", () => {
 
   it("clears the stored token on sign-out even if the network fails", async () => {
     const store = memoryStore("t");
-    const api = new PsyCoachApi({
+    const api = new PsychCoachApi({
       baseUrl: "http://api.test",
       tokenStore: store,
       fetchImpl: vi.fn().mockRejectedValue(new TypeError("offline")),

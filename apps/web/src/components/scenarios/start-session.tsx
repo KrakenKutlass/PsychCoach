@@ -26,7 +26,7 @@ export function StartSessionPanel({
   if (locked) {
     return (
       <div className="space-y-4">
-        <Notice title="Premium scenario">This scenario is included in PsyCoach Premium.</Notice>
+        <Notice title="Premium scenario">This scenario is included in PsychCoach Premium.</Notice>
         <LinkButton href="/billing" variant="accent" className="w-full">
           See Premium
         </LinkButton>

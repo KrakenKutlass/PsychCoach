@@ -53,7 +53,7 @@ const LlmAssessmentSchema = z.object({
 export function buildAssessorPrompt(config: ScenarioConfig): string {
   const rubric = config.assessmentRubric;
   return [
-    "You are an educational assessor for PsyCoach, a counselling-skills TRAINING simulation for adult students. The client in the transcript is FICTIONAL and AI-simulated.",
+    "You are an educational assessor for PsychCoach, a counselling-skills TRAINING simulation for adult students. The client in the transcript is FICTIONAL and AI-simulated.",
     "Evaluate only observable evidence in the student's messages. Do not speculate about the student's intentions or personality.",
     "",
     "Rules:",

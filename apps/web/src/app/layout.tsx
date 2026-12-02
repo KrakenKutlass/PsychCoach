@@ -4,10 +4,13 @@ import "@fontsource-variable/source-serif-4";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "PsyCoach — practise therapeutic conversations", template: "%s · PsyCoach" },
+  title: {
+    default: "PsychCoach — practise therapeutic conversations",
+    template: "%s · PsychCoach",
+  },
   description:
     "An educational simulation for psychotherapy and counselling students. Practise with fictional AI clients and get evidence-linked reflective feedback.",
-  applicationName: process.env.NEXT_PUBLIC_APP_NAME ?? "PsyCoach",
+  applicationName: process.env.NEXT_PUBLIC_APP_NAME ?? "PsychCoach",
 };
 
 export const viewport: Viewport = { themeColor: "#111a2e", width: "device-width", initialScale: 1 };

@@ -1,6 +1,6 @@
-# CLAUDE.md — working on PsyCoach
+# CLAUDE.md — working on PsychCoach
 
-PsyCoach is an educational counselling-skills simulator for adult students. Read `README.md` and
+PsychCoach is an educational counselling-skills simulator for adult students. Read `README.md` and
 `docs/architecture.md` first. Hard product rules live in `docs/safety-privacy.md` — they are
 requirements, not suggestions.
 

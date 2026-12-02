@@ -18,9 +18,9 @@ export function RegisterForm() {
     const form = new FormData(e.currentTarget);
     const password = String(form.get("password"));
     if (form.get("over18") !== "on")
-      return setError("PsyCoach is for adults. Please confirm you are 18 or over.");
+      return setError("PsychCoach is for adults. Please confirm you are 18 or over.");
     if (form.get("terms") !== "on")
-      return setError("Please confirm you understand PsyCoach is a training simulation.");
+      return setError("Please confirm you understand PsychCoach is a training simulation.");
     if (password.length < 10) return setError("Use a password of at least 10 characters.");
     setLoading(true);
     setError(null);
@@ -46,7 +46,7 @@ export function RegisterForm() {
   return (
     <form method="post" onSubmit={onSubmit} className="space-y-5" noValidate>
       {error && <Notice tone="warning">{error}</Notice>}
-      <Field id="displayName" label="Display name" hint="How PsyCoach will greet you.">
+      <Field id="displayName" label="Display name" hint="How PsychCoach will greet you.">
         <input
           id="displayName"
           name="displayName"
@@ -97,7 +97,7 @@ export function RegisterForm() {
             required
           />
           <span>
-            I understand PsyCoach is an educational simulation, not therapy or supervision.{" "}
+            I understand PsychCoach is an educational simulation, not therapy or supervision.{" "}
             {NO_REAL_CLIENT_DATA_NOTICE}{" "}
             <Link href="/privacy" className="text-lavender-600 underline">
               Privacy &amp; AI disclosure
