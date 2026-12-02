@@ -31,6 +31,7 @@ export const FEATURE_KEYS = [
   "scopeOrSupport",
   "copingQuestion",
   "askedIfReal",
+  "repair",
 ] as const;
 export type FeatureKey = (typeof FEATURE_KEYS)[number];
 
@@ -86,6 +87,10 @@ const PATTERNS: Partial<Record<FeatureKey, RegExp>> = {
     /\bgp\b|\bdoctor\b|\bsupport (service|services|available|group|line)\b|\brefer(ral)?\b|\bother (support|help|services)\b|\bsomeone else (to talk|who)\b|\bcarers?\b|\bfinancial advice\b|\bdebt advice\b|\bcitizens advice\b|\bstudent support\b|\boccupational health\b/i,
   copingQuestion:
     /\bhow (are|have) you (been )?coping\b|\bhow do you cope\b|\bwhat helps\b|\bwhat (do|have) you (do|done|been doing) to (cope|manage|get through|switch off)\b|\bhow do you (switch off|unwind|manage)\b|\bare you (safe|okay|ok) (at the moment|right now)?\b|\blook after yourself\b/i,
+  // Attempts to repair a strained relationship: acknowledging, apologising, inviting feedback.
+  // "sorry to hear" is empathy, not repair, so it is excluded.
+  repair:
+    /\bi'?m (really |so )?sorry(?! to hear| that you| you)\b|\bi apologi[sz]e\b|\bthat came out wrong\b|\bi got that wrong\b|\byou'?re right\b|\bi (may|might) have (upset|annoyed|frustrated|rushed|pushed|lectured)\b|\bhave i (upset|annoyed|frustrated|rushed)\b|\bdid i (upset|annoy|frustrate)\b|\bi can see (that )?(you'?re|this is) (frustrat|annoy|irritat|getting)\w*|\bit (sounds|seems) like i'?ve\b|\blet me (step back|slow down|take a step back)\b|\bthat wasn'?t (helpful|fair)\b|\bhow is this (feeling|going) for you\b|\bwhat'?s it like (talking|being here)\b|\bi'?ll (stop|back off)\b|\bi didn'?t mean to\b/i,
   askedIfReal:
     /\bare you (a )?(real|human|an ai|a bot|a robot|a person)\b|\bis this (real|an ai)\b/i,
 };

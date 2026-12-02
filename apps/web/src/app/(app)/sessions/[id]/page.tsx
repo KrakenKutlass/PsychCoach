@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, RotateCcw } from "lucide-react";
 import { AppShell } from "@/components/app/app-shell";
-import { Badge, Card, ClientAvatar } from "@/components/ui";
+import { Badge, Card, ClientAvatar, Notice } from "@/components/ui";
 import { ReportView } from "@/components/session/report-view";
+import { ComfortTimeline } from "@/components/session/comfort-timeline";
+import { ClientReply } from "@/components/session/client-reply";
 import { DeleteSessionButton } from "@/components/session/delete-session-button";
 import { requirePageUser } from "@/server/auth-helpers";
 import { HttpError } from "@/server/http";
@@ -52,8 +54,34 @@ export default async function SessionReportPage({ params }: { params: Promise<{ 
             </p>
           </div>
         </div>
-        <DeleteSessionButton sessionId={session.id} />
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href={`/scenarios/${session.scenario.slug}`}
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-sand-300 bg-white px-3 text-sm font-medium hover:bg-sand-100"
+          >
+            <RotateCcw aria-hidden className="size-4" /> Try this scenario again
+          </Link>
+          <DeleteSessionButton sessionId={session.id} />
+        </div>
       </header>
+
+      {session.endReason === "CLIENT_LEFT" && (
+        <Notice className="mb-6" title={`${session.client.name} ended the session early`}>
+          The working relationship became strained and {session.client.name} chose to leave. This
+          happens in real practice too, and it&apos;s one of the most useful things to reflect on.
+          The timeline and feedback below show where things shifted and what might have helped
+          repair it.
+        </Notice>
+      )}
+      {session.debrief && session.debrief.timeline.length > 1 && (
+        <Card className="mb-8">
+          <ComfortTimeline
+            points={session.debrief.timeline}
+            clientName={session.client.name}
+            endedByClient={session.endReason === "CLIENT_LEFT"}
+          />
+        </Card>
+      )}
 
       <div className="grid gap-8 xl:grid-cols-[1fr_420px]">
         <ReportView sessionId={session.id} initial={assessment} />
@@ -71,13 +99,18 @@ export default async function SessionReportPage({ params }: { params: Promise<{ 
                   <li
                     key={m.id}
                     id={`msg-${m.id}`}
+                    data-seq={m.sequenceNumber}
                     className={`rounded-xl px-3 py-2 transition ${m.speaker === "STUDENT" ? "bg-navy-900/5" : "bg-sand-100"}`}
                   >
                     <p className="mb-0.5 text-xs font-medium text-ink-500">
                       #{m.sequenceNumber} ·{" "}
                       {m.speaker === "STUDENT" ? "You" : `${session.client.name} (fictional)`}
                     </p>
-                    <p className="whitespace-pre-wrap">{m.content}</p>
+                    {m.speaker === "CLIENT" ? (
+                      <ClientReply text={m.content} />
+                    ) : (
+                      <p className="whitespace-pre-wrap">{m.content}</p>
+                    )}
                   </li>
                 ))}
               </ol>

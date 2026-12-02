@@ -17,7 +17,10 @@
     "background": "Moved to the city four years ago for work. Has a small but steady client base and a few close friends. Enjoys climbing at weekends.",
     "communicationStyle": "matter-of-fact",
     "personality": ["thoughtful", "articulate", "perfectionistic", "kind to others"],
-    "avatar": { "initials": "J", "hue": 290 }
+    "avatar": {
+      "initials": "J",
+      "hue": 290
+    }
   },
   "presentingIssue": {
     "label": "Low self-esteem",
@@ -233,10 +236,33 @@
     "contentNotes": ["Self-criticism and perfectionism"],
     "outOfScope": ["self-harm", "suicidal ideation", "eating difficulties", "substance misuse"],
     "sensitiveContent": false,
-    "professionalReview": { "reviewed": false },
+    "professionalReview": {
+      "reviewed": false
+    },
     "simulatorBoundaries": [
       "If asked about risk, the client says he is not having thoughts of harming himself.",
       "The client does not describe disordered eating or self-harm."
     ]
+  },
+  "rupture": {
+    "tolerance": "medium",
+    "startingFrustration": 0.1,
+    "warningLines": {
+      "uneasy": ["I know it's irrational. You don't have to tell me."],
+      "irritated": [
+        "This feels like being marked. That's literally the thing I struggle with.",
+        "I already know all of that."
+      ],
+      "leaving": ["I don't think I want to keep going with this today."]
+    },
+    "exitLines": ["I'm going to stop here, sorry. I'll think about whether to come back."],
+    "repairResponses": ["Thanks. That helps, actually.", "Okay. Yeah. I can keep going."]
+  },
+  "nonverbalCues": {
+    "settled": ["nods thoughtfully"],
+    "warming": ["leans forward a little", "the shoulders loosen"],
+    "uneasy": ["looks away", "pauses for a long moment"],
+    "irritated": ["jaw tightens", "sits very still"],
+    "leaving": ["zips up his bag"]
   }
 }

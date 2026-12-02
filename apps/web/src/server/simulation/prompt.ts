@@ -46,6 +46,8 @@ export function buildSimulatorPrompt(params: {
     `In words: ${moodDescription(state)}. Starting mood was "${config.emotionalStartingState.mood}". Let your tone reflect this; change gradually.`,
     `The student's latest message came across as: ${describeApproach(analysis)}.${analysis.features.stackedQuestions ? " They asked several questions at once; you may answer just one." : ""}`,
     ``,
+    ...relationshipSection(config, state, p.name),
+    ``,
     `## Disclosure rules`,
     `You MAY share the following if the conversation makes it relevant (you do not have to share all of them; share at most one or two per reply, in your own words):`,
     list(parts.eligible),
@@ -61,6 +63,8 @@ export function buildSimulatorPrompt(params: {
     `- Do not introduce self-harm, suicide, abuse, or immediate danger. If asked about risk, respond as described: ${config.safetyNotes.simulatorBoundaries.join(" ")}`,
     ...config.interactionGuidance.avoid.map((a) => `- ${a}`),
     `- Keep replies natural and fairly short (1-4 sentences), as spoken in a counselling session.`,
+    `- Frustration is expressed in words and by leaving: curt, sarcastic or blunt is fine; never insult, threaten, swear at or abuse the student.`,
+    `- You may start a reply with ONE short non-verbal cue in square brackets reflecting how you are, e.g. [${config.nonverbalCues.irritated[0]}] or [${config.nonverbalCues.warming[0]}]. Use cues sparingly, not in every reply.`,
     ``,
     `## Output format`,
     `Return a JSON object: {"reply": "<what ${p.name} says>", "disclosedIds": ["<ids from the MAY share list that this reply reveals>"]}`,
@@ -78,4 +82,40 @@ export function toChatHistory(
     role: m.speaker === "STUDENT" ? "user" : "assistant",
     content: m.content,
   }));
+}
+
+/**
+ * The engine decides the client's stance; the model only voices it. "left" means this reply is the
+ * client walking out; "leaving" is the final warning before that.
+ */
+function relationshipSection(
+  config: ScenarioConfig,
+  state: SimulationState,
+  name: string,
+): string[] {
+  const r = config.rupture;
+  const examples = (xs: string[]) => xs.map((x) => `"${x}"`).join(" / ");
+  const head = [
+    `## Relationship with the student right now`,
+    `Frustration with the student: ${state.frustration.toFixed(2)} (0-1). Stance: ${state.stance}.`,
+  ];
+  if (state.stance === "left") {
+    return [
+      ...head,
+      `${name} has decided to END THE SESSION NOW. Reply ONLY with a brief exit (1-2 sentences) starting with a non-verbal cue in square brackets, e.g. [${config.nonverbalCues.leaving[0]}]. Do not answer anything else. Examples: ${examples(r.exitLines)}`,
+    ];
+  }
+  if (state.repairedThisTurn) {
+    return [
+      ...head,
+      `The student has just acknowledged the strain or apologised. Respond as ${name} realistically would: some relief and willingness to continue, while still being yourself. Examples: ${examples(r.repairResponses)}`,
+    ];
+  }
+  const guidance: Record<string, string> = {
+    settled: "You are reasonably comfortable with the student.",
+    uneasy: `You are becoming uneasy with how this is going: shorter answers, a little guarded. E.g. ${examples(r.warningLines.uneasy)}`,
+    irritated: `You are frustrated with the student: curt, may question the point of this. Share nothing new. E.g. ${examples(r.warningLines.irritated)}`,
+    leaving: `You are close to walking out. Make it clear this isn't working and you're thinking of leaving, but do NOT leave yet — the student has one more chance. E.g. ${examples(r.warningLines.leaving)}`,
+  };
+  return [...head, guidance[state.stance] ?? guidance.settled!];
 }

@@ -1,7 +1,13 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ScenarioConfigSchema, filterScenarios, listIssueTags, type ScenarioConfig } from "../src";
+import {
+  ScenarioConfigSchema,
+  filterScenarios,
+  listIssueTags,
+  splitReply,
+  type ScenarioConfig,
+} from "../src";
 
 const dir = join(import.meta.dirname, "../../../prisma/seed-data/scenarios");
 const files = readdirSync(dir).filter((f) => f.endsWith(".json"));
@@ -142,5 +148,28 @@ describe("scenario filtering", () => {
   });
   it("lists issue tags for the filter UI", () => {
     expect(listIssueTags(all)).toContain("exams");
+  });
+});
+
+describe("rupture configuration and cues", () => {
+  it("every scenario sets a walk-out tolerance; the beginner introductory scenario never walks out", () => {
+    for (const s of all) expect(["off", "high", "medium", "low"]).toContain(s.rupture.tolerance);
+    expect(all.find((s) => s.slug === "anxious-student")!.rupture.tolerance).toBe("off");
+  });
+  it("scenarios without rupture content default to walk-out off", () => {
+    const s = raw(files[0]!);
+    delete s.rupture;
+    delete s.nonverbalCues;
+    const parsed = ScenarioConfigSchema.parse(s);
+    expect(parsed.rupture.tolerance).toBe("off");
+    expect(parsed.nonverbalCues.irritated.length).toBeGreaterThan(0);
+  });
+  it("splits replies into non-verbal cues and speech", () => {
+    expect(splitReply("[folds arms] I don't see the point. [looks away]")).toEqual([
+      { kind: "cue", text: "folds arms" },
+      { kind: "speech", text: "I don't see the point." },
+      { kind: "cue", text: "looks away" },
+    ]);
+    expect(splitReply("No cues here.")).toEqual([{ kind: "speech", text: "No cues here." }]);
   });
 });

@@ -98,6 +98,67 @@ export const DisclosureItemSchema = z.object({
 });
 export type DisclosureItem = z.infer<typeof DisclosureItemSchema>;
 
+/**
+ * How the fictional client relates to the student moment to moment. Simulation rules only:
+ * "leaving" is the final warning; "left" ends the session.
+ */
+export const CLIENT_STANCES = ["settled", "uneasy", "irritated", "leaving", "left"] as const;
+export const ClientStanceSchema = z.enum(CLIENT_STANCES);
+export type ClientStance = z.infer<typeof ClientStanceSchema>;
+
+/**
+ * How readily this fictional client may walk out after sustained unhelpful responses.
+ * "off" = the client may become frustrated and withdraw but never ends the session.
+ */
+export const RUPTURE_TOLERANCES = ["off", "high", "medium", "low"] as const;
+export const RuptureToleranceSchema = z.enum(RUPTURE_TOLERANCES);
+export type RuptureTolerance = z.infer<typeof RuptureToleranceSchema>;
+
+const lines = z.array(z.string().min(1)).min(1);
+
+export const RuptureSchema = z.object({
+  tolerance: RuptureToleranceSchema,
+  /** Frustration at the start of the session (0-1); a referred, reluctant client may start higher. */
+  startingFrustration: unit.default(0.1),
+  /** Things the client says as frustration builds (used by the offline simulator; guidance for AI). */
+  warningLines: z.object({ uneasy: lines, irritated: lines, leaving: lines }),
+  /** Said when the client walks out. Firm, never abusive or threatening. */
+  exitLines: lines,
+  /** Said when the student repairs the relationship after a strain. */
+  repairResponses: lines,
+});
+export type RuptureConfig = z.infer<typeof RuptureSchema>;
+
+/** Short stage directions shown in [brackets], e.g. "folds arms". No brackets in the data. */
+export const NonverbalCuesSchema = z.object({
+  settled: lines,
+  warming: lines,
+  uneasy: lines,
+  irritated: lines,
+  leaving: lines,
+});
+export type NonverbalCues = z.infer<typeof NonverbalCuesSchema>;
+
+const DEFAULT_RUPTURE: z.input<typeof RuptureSchema> = {
+  tolerance: "off",
+  startingFrustration: 0.1,
+  warningLines: {
+    uneasy: ["I'm not sure this is helping."],
+    irritated: ["I don't really see the point of this."],
+    leaving: ["I think I might just go."],
+  },
+  exitLines: ["I'm going to leave it there for today."],
+  repairResponses: ["Okay. Thanks for saying that."],
+};
+
+const DEFAULT_CUES: NonverbalCues = {
+  settled: ["nods"],
+  warming: ["relaxes a little"],
+  uneasy: ["shifts in their seat"],
+  irritated: ["folds arms"],
+  leaving: ["glances at the door"],
+};
+
 export const MockDialogueSchema = z.object({
   openers: z.array(z.string()).min(1),
   neutral: z.array(z.string()).min(1),
@@ -193,6 +254,8 @@ export const ScenarioConfigSchema = z
       avoid: z.array(z.string()),
     }),
     mockDialogue: MockDialogueSchema,
+    rupture: RuptureSchema.default(DEFAULT_RUPTURE as z.output<typeof RuptureSchema>),
+    nonverbalCues: NonverbalCuesSchema.default(DEFAULT_CUES),
     learningObjectives: z.array(LearningObjectiveSchema).min(1),
     assessmentRubric: AssessmentRubricSchema,
     safetyNotes: SafetyNotesSchema,

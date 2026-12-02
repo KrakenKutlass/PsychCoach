@@ -9,6 +9,7 @@ import {
   TherapeuticApproachSchema,
 } from "./scenario";
 import { PlanIdSchema } from "./plans";
+import { ClientStanceSchema } from "./scenario";
 import { ASSESSMENT_DIMENSION_KEYS, INDICATORS } from "./dimensions";
 
 /* ----------------------------- Requests ----------------------------- */
@@ -163,6 +164,8 @@ export const SessionSummaryDTOSchema = z.object({
   durationSeconds: z.number().nullable(),
   messageCount: z.number(),
   assessmentStatus: AssessmentStatusSchema.nullable(),
+  /** STUDENT_ENDED or CLIENT_LEFT (the fictional client walked out); null while active. */
+  endReason: z.enum(["STUDENT_ENDED", "CLIENT_LEFT"]).nullable(),
 });
 export type SessionSummaryDTO = z.infer<typeof SessionSummaryDTOSchema>;
 
@@ -172,6 +175,26 @@ export const SimulatorInfoSchema = z.object({
   label: z.string(),
 });
 export type SimulatorInfo = z.infer<typeof SimulatorInfoSchema>;
+
+/**
+ * Coarse, word-only description of how the client seems, for the opt-in guided practice mode
+ * (beginner scenarios). Never a number.
+ */
+export const ClientSignalSchema = z.object({
+  stance: ClientStanceSchema,
+  words: z.string(),
+});
+export type ClientSignal = z.infer<typeof ClientSignalSchema>;
+
+export const TimelinePointDTOSchema = z.object({
+  turn: z.number(),
+  sequenceNumber: z.number().nullable(),
+  trust: z.number(),
+  frustration: z.number(),
+  stance: ClientStanceSchema,
+  repaired: z.boolean(),
+});
+export type TimelinePointDTO = z.infer<typeof TimelinePointDTOSchema>;
 
 export const SessionDetailDTOSchema = SessionSummaryDTOSchema.extend({
   messages: z.array(MessageDTOSchema),
@@ -183,12 +206,18 @@ export const SessionDetailDTOSchema = SessionSummaryDTOSchema.extend({
   }),
   simulator: SimulatorInfoSchema,
   limits: z.object({ maxStudentMessages: z.number(), studentMessagesUsed: z.number() }),
+  /** Whether the opt-in guided practice indicator is offered (beginner scenarios only). */
+  guidedAvailable: z.boolean(),
+  /** Present only when guided practice is available. */
+  clientSignal: ClientSignalSchema.nullable(),
   /** Background revealed only once the session has ended, for reflective debrief. */
   debrief: z
     .object({
       hiddenBackground: z.string(),
       disclosed: z.array(z.object({ topic: z.string(), summary: z.string() })),
       notDisclosed: z.array(z.object({ topic: z.string(), summary: z.string() })),
+      /** Comfort/frustration after each student turn, for the report timeline. */
+      timeline: z.array(TimelinePointDTOSchema),
     })
     .nullable(),
 });
@@ -198,6 +227,11 @@ export const SendMessageResponseSchema = z.object({
   studentMessage: MessageDTOSchema,
   clientMessage: MessageDTOSchema,
   limits: z.object({ maxStudentMessages: z.number(), studentMessagesUsed: z.number() }),
+  /** True when this reply was the client walking out; the session is now completed. */
+  sessionEnded: z.boolean(),
+  endReason: z.enum(["STUDENT_ENDED", "CLIENT_LEFT"]).nullable(),
+  /** Present only for scenarios where guided practice is available. */
+  clientSignal: ClientSignalSchema.nullable(),
 });
 export type SendMessageResponse = z.infer<typeof SendMessageResponseSchema>;
 

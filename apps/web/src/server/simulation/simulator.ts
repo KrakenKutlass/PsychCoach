@@ -3,7 +3,7 @@ import { extractJson, type TextProvider } from "../ai/providers";
 import { analyseUtterance } from "./analysis";
 import { mockClientTurn } from "./mock-simulator";
 import { LlmClientReplySchema, buildSimulatorPrompt, toChatHistory } from "./prompt";
-import { updateState, type SimulationState } from "./state";
+import { updateState, withTimelinePoint, type SimulationState } from "./state";
 
 export interface SimulatorResult {
   reply: string;
@@ -24,10 +24,15 @@ export async function generateClientTurn(params: {
   studentText: string;
   seed: string;
   provider: TextProvider | null;
+  /** Sequence number of the student message, recorded on the comfort timeline. */
+  studentSequenceNumber?: number | null;
 }): Promise<SimulatorResult> {
   const { config, state, history, studentText, seed, provider } = params;
   const analysis = analyseUtterance(studentText);
-  const next = updateState(state, analysis, config, seed);
+  const next = withTimelinePoint(
+    updateState(state, analysis, config, seed),
+    params.studentSequenceNumber ?? null,
+  );
 
   if (!provider) {
     const turn = mockClientTurn({

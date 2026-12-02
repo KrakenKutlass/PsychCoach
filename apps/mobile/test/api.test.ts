@@ -150,6 +150,9 @@ describe("mobile API client", () => {
           studentMessage: msg("m1", "STUDENT", 1),
           clientMessage: msg("m2", "CLIENT", 2),
           limits: { maxStudentMessages: 30, studentMessagesUsed: 1 },
+          sessionEnded: false,
+          endReason: null,
+          clientSignal: null,
         }),
       );
     const api = new PsychCoachApi({

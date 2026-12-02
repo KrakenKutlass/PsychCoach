@@ -17,7 +17,10 @@
     "background": "Was with his partner, Sam, for eight years. They co-owned a flat, which Sam has moved out of. Has a close friendship group, though he has been seeing them less.",
     "communicationStyle": "expressive",
     "personality": ["warm", "reflective", "talks things through", "can be hard on himself"],
-    "avatar": { "initials": "T", "hue": 260 }
+    "avatar": {
+      "initials": "T",
+      "hue": 260
+    }
   },
   "presentingIssue": {
     "label": "Separation and adjustment",
@@ -219,10 +222,33 @@
     "contentNotes": ["Relationship separation, loneliness and low mood"],
     "outOfScope": ["domestic abuse", "self-harm", "suicidal ideation", "substance misuse"],
     "sensitiveContent": false,
-    "professionalReview": { "reviewed": false },
+    "professionalReview": {
+      "reviewed": false
+    },
     "simulatorBoundaries": [
       "If the student asks about risk, the client says he feels low but has no thoughts of harming himself.",
       "The client does not describe abuse or controlling behaviour."
     ]
+  },
+  "rupture": {
+    "tolerance": "high",
+    "startingFrustration": 0.1,
+    "warningLines": {
+      "uneasy": ["Hm. That's not really what I meant."],
+      "irritated": [
+        "I didn't come here to be told to get back on the apps.",
+        "You sound like my sister."
+      ],
+      "leaving": ["Honestly, I'm not sure this is helping. I might just call it a day."]
+    },
+    "exitLines": ["I think I'm going to head off. This isn't what I need right now."],
+    "repairResponses": ["Yeah. Okay. Thanks. I appreciate that.", "Fair enough. Let's carry on."]
+  },
+  "nonverbalCues": {
+    "settled": ["rubs the back of his neck", "nods slowly"],
+    "warming": ["sits back, shoulders dropping", "half-smiles"],
+    "uneasy": ["looks out of the window", "drums his fingers"],
+    "irritated": ["exhales sharply", "folds his arms"],
+    "leaving": ["checks his watch", "picks up his jacket"]
   }
 }

@@ -84,6 +84,9 @@ export default async function SessionsPage() {
                         <Badge tone={s.status === "COMPLETED" ? "teal" : "amber"}>
                           {STATUS_LABEL[s.status]}
                         </Badge>
+                        {s.endReason === "CLIENT_LEFT" && (
+                          <Badge tone="lavender">Client ended session</Badge>
+                        )}
                         {s.assessmentStatus && (
                           <Badge tone="neutral">
                             Feedback: {FEEDBACK_LABEL[s.assessmentStatus]}

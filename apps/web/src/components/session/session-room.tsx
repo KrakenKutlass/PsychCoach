@@ -14,6 +14,8 @@ import {
 import { api, ApiClientError, newClientMessageId } from "@/lib/api-client";
 import { Badge, Button, ClientAvatar, Notice } from "../ui";
 import { VoicePanel } from "./voice-panel";
+import { ClientReply } from "./client-reply";
+import Link from "next/link";
 
 type LocalMessage = MessageDTO & { pending?: boolean; failed?: string; clientMessageId?: string };
 
@@ -59,6 +61,24 @@ export function SessionRoom({
   const [error, setError] = useState<string | null>(null);
   const [ending, setEnding] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
+  const [clientLeft, setClientLeft] = useState(false);
+  const [signal, setSignal] = useState(initial.clientSignal);
+  const [guided, setGuided] = useState(false);
+  useEffect(() => {
+    try {
+      setGuided(initial.guidedAvailable && localStorage.getItem("psychcoach.guided") === "1");
+    } catch {
+      /* storage unavailable: guided mode simply stays off */
+    }
+  }, [initial.guidedAvailable]);
+  const toggleGuided = (on: boolean) => {
+    setGuided(on);
+    try {
+      localStorage.setItem("psychcoach.guided", on ? "1" : "0");
+    } catch {
+      /* ignore */
+    }
+  };
   const [showBrief, setShowBrief] = useState(initial.messages.length === 0);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -69,7 +89,7 @@ export function SessionRoom({
       listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" }),
     );
   }, []);
-  useEffect(scrollToEnd, [messages.length, waiting, scrollToEnd]);
+  useEffect(scrollToEnd, [messages.length, waiting, clientLeft, scrollToEnd]);
 
   /** Recover server state (e.g. after reconnecting): authoritative messages plus any unsent local ones. */
   const resync = useCallback(async () => {
@@ -108,6 +128,8 @@ export function SessionRoom({
         res.clientMessage,
       ]);
       setLimits(res.limits);
+      if (res.clientSignal) setSignal(res.clientSignal);
+      if (res.sessionEnded) setClientLeft(true);
     } catch (e) {
       const err = e as ApiClientError;
       if (err.code === "session_not_active") {
@@ -170,7 +192,7 @@ export function SessionRoom({
     }
   }
 
-  const atLimit = limits.studentMessagesUsed >= limits.maxStudentMessages;
+  const atLimit = limits.studentMessagesUsed >= limits.maxStudentMessages || clientLeft;
   const studentCount = messages.filter((m) => m.speaker === "STUDENT").length;
 
   return (
@@ -205,7 +227,7 @@ export function SessionRoom({
             variant="secondary"
             size="sm"
             onClick={() => setConfirmEnd(true)}
-            disabled={ending}
+            disabled={ending || clientLeft}
           >
             <Square aria-hidden className="size-3.5" /> End session
           </Button>
@@ -256,6 +278,18 @@ export function SessionRoom({
         )}
       </div>
 
+      {initial.guidedAvailable && (
+        <label className="mt-2 inline-flex min-h-9 items-center gap-2 text-sm text-ink-700">
+          <input
+            type="checkbox"
+            checked={guided}
+            onChange={(e) => toggleGuided(e.target.checked)}
+            className="size-4 accent-lavender-600"
+          />
+          Guided practice: show how {initial.client.name} seems after each reply
+        </label>
+      )}
+
       {initial.interactionMode === "VOICE" && (
         <VoicePanel
           sessionId={initial.id}
@@ -296,9 +330,9 @@ export function SessionRoom({
               />
               <div>
                 <p className="sr-only">{initial.client.name} said:</p>
-                <p className="whitespace-pre-wrap rounded-2xl rounded-tl-sm bg-white px-4 py-3 text-[15px] leading-relaxed shadow-soft">
-                  {m.content}
-                </p>
+                <div className="space-y-1 rounded-2xl rounded-tl-sm bg-white px-4 py-3 text-[15px] leading-relaxed shadow-soft">
+                  <ClientReply text={m.content} />
+                </div>
               </div>
             </div>
           ) : m.speaker === "STUDENT" ? (
@@ -355,7 +389,43 @@ export function SessionRoom({
             </span>
           </div>
         )}
+        {clientLeft && (
+          <div
+            role="status"
+            className="mx-auto mt-2 max-w-md rounded-2xl border border-sand-300 bg-white p-5 text-center shadow-soft"
+          >
+            <p className="font-serif text-lg font-semibold">
+              {initial.client.name} has ended the session
+            </p>
+            <p className="mt-1 text-sm text-ink-500">
+              Ruptures like this happen in real practice too, and they&apos;re one of the most
+              useful things to reflect on. Your feedback looks at what led here and what might have
+              helped repair it.
+            </p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <Link
+                href={`/sessions/${initial.id}`}
+                className="inline-flex min-h-11 items-center rounded-xl bg-navy-900 px-4 text-sm font-medium text-white hover:bg-navy-700"
+              >
+                See your feedback
+              </Link>
+              <Link
+                href={`/scenarios/${initial.scenario.slug}`}
+                className="inline-flex min-h-11 items-center rounded-xl border border-sand-300 bg-white px-4 text-sm font-medium hover:bg-sand-100"
+              >
+                Try this scenario again
+              </Link>
+            </div>
+          </div>
+        )}
       </div>
+
+      {guided && signal && !clientLeft && (
+        <p className="mt-2 text-sm text-ink-700" aria-live="polite">
+          <span className="font-medium">{initial.client.name} seems:</span> {signal.words}
+          <span className="ml-2 text-xs text-ink-500">(guided practice aid)</span>
+        </p>
+      )}
 
       {error && (
         <Notice tone="warning" className="mt-3">
@@ -388,9 +458,11 @@ export function SessionRoom({
             rows={2}
             disabled={atLimit || ending}
             placeholder={
-              atLimit
-                ? "Message limit reached — end the session to see feedback."
-                : `Respond to ${initial.client.name}…`
+              clientLeft
+                ? `${initial.client.name} has left the session.`
+                : atLimit
+                  ? "Message limit reached — end the session to see feedback."
+                  : `Respond to ${initial.client.name}…`
             }
             className="block max-h-40 min-h-14 w-full resize-y rounded-2xl border border-sand-300 bg-white px-4 py-3 text-base focus:border-lavender-500 focus:outline-none focus:ring-2 focus:ring-lavender-100"
             aria-describedby="composer-count"

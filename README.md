@@ -161,6 +161,15 @@ in the report. Live voice still requires OpenAI Realtime.
 Provider keys stay on the server. The browser and Android app only ever receive short-lived
 credentials (e.g. a ~10-minute realtime voice client secret).
 
+## Client realism: rupture and walk-outs
+
+Fictional clients react to how they're treated. Sustained dismissive or directive responses make
+them uneasy, then frustrated, then they give a final warning and may **walk out**, ending the
+session (per-scenario tolerance; the beginner scenario never walks out). Students can **repair**
+the relationship by acknowledging the strain. Replies include non-verbal cues like `[folds arms]`,
+and the report shows a comfort timeline and rupture-and-repair feedback. Beginner scenarios offer
+an opt-in guided practice indicator. Details: [docs/architecture.md](docs/architecture.md).
+
 ## Brand assets
 
 The logo (two people forming an infinity loop, with a speech bubble) is defined once in

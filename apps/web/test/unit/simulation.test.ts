@@ -136,9 +136,16 @@ describe("offline mock simulator", () => {
     const a = await converse(alex, lines, "seed1");
     const b = await converse(alex, lines, "seed1");
     expect(a.replies).toEqual(b.replies);
+    const r = alex.rupture;
     const allowed = [
       ...Object.values(alex.mockDialogue).flat(),
       ...alex.disclosureMap.map((d) => d.content),
+      ...Object.values(r.warningLines).flat(),
+      ...r.exitLines,
+      ...r.repairResponses,
+      ...Object.values(alex.nonverbalCues)
+        .flat()
+        .map((c) => `[${c}]`),
     ];
     for (const reply of a.replies) {
       let rest = reply;
@@ -233,5 +240,87 @@ describe("LLM simulator adapter", () => {
     expect(captured).not.toContain(withheld.content);
     expect(captured).toContain("Never grade, coach");
     expect(messageCount).toBeLessThanOrEqual(24);
+  });
+});
+
+describe("rupture and repair", () => {
+  const ruth = loadScenario("complicated-picture");
+  const hostile = [
+    "You should just make a list.",
+    "Calm down, it's not a big deal.",
+    "Everyone goes through this, at least you have savings.",
+    "You need to stop complaining and get on with it.",
+    "Just try to relax.",
+    "Pull yourself together.",
+  ];
+
+  it("escalates through warning signs before the client walks out (never on a single remark)", async () => {
+    const { state } = await converse(alex, hostile);
+    const stances = state.timeline.map((t) => t.stance);
+    expect(stances.at(-1)).toBe("left");
+    // A final warning ("leaving") always comes immediately before walking out.
+    expect(stances.at(-2)).toBe("leaving");
+    expect(stances.indexOf("left")).toBeGreaterThan(stances.indexOf("uneasy"));
+  });
+
+  it("lets the student repair the relationship from the brink", async () => {
+    const { state, replies } = await converse(alex, [
+      ...hostile.slice(0, 3),
+      "I'm sorry, that came out wrong. It sounds like I've been lecturing you.",
+      "What would make this hour worth your time?",
+    ]);
+    expect(state.stance).not.toBe("left");
+    expect(state.timeline.some((t) => t.repaired)).toBe(true);
+    expect(alex.rupture.repairResponses.some((r) => replies[3]!.includes(r))).toBe(true);
+  });
+
+  it("never walks out in scenarios with walk-out turned off", async () => {
+    const { state } = await converse(leah, [...hostile, ...hostile]);
+    expect(leah.rupture.tolerance).toBe("off");
+    expect(state.timeline.some((t) => t.stance === "leaving" || t.stance === "left")).toBe(false);
+  });
+
+  it("supportive conversations never become strained", async () => {
+    const { state } = await converse(ruth, [
+      "Hello Ruth, welcome. What brings you here today?",
+      "It sounds like there's a lot going on at once.",
+      "That must be exhausting. How have you been coping?",
+      "So you're juggling your mum's care and the redundancy. Does that fit?",
+      "What would feel most useful to focus on today?",
+    ]);
+    expect(state.timeline.every((t) => t.stance === "settled")).toBe(true);
+  });
+
+  it("an apology isn't mistaken for empathy, and 'sorry to hear' isn't a repair", () => {
+    expect(analyseUtterance("I'm sorry, that came out wrong.").features.repair).toBe(true);
+    expect(analyseUtterance("Have I upset you?").features.repair).toBe(true);
+    expect(analyseUtterance("I'm sorry to hear that.").features.repair).toBe(false);
+  });
+
+  it("instructs an AI client to exit, or to give a final warning, according to engine state", async () => {
+    let captured = "";
+    const p: TextProvider = {
+      id: "cap",
+      model: "m",
+      complete: async (req) => {
+        captured = req.system;
+        return {
+          text: '{"reply":"[stands up] I am done.","disclosedIds":[]}',
+          usage: { inputTokens: 0, outputTokens: 0 },
+        };
+      },
+    };
+    const brink = { ...initialState(alex), frustration: 0.9, stance: "leaving" as const };
+    const r = await generateClientTurn({
+      config: alex,
+      state: brink,
+      history: [],
+      studentText: "Calm down.",
+      seed: "x",
+      provider: p,
+    });
+    expect(r.state.stance).toBe("left");
+    expect(captured).toContain("END THE SESSION NOW");
+    expect(captured).toContain("never insult, threaten");
   });
 });

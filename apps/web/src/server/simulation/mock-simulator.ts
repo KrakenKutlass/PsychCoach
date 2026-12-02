@@ -56,7 +56,7 @@ function chooseDisclosure(
  * It is deterministic for a given session and turn, scenario-bounded, and never invents facts:
  * all content comes from the scenario's disclosure map and mock dialogue lines.
  */
-export function mockClientTurn(params: {
+function baseClientTurn(params: {
   config: ScenarioConfig;
   stateBefore: SimulationState;
   stateAfter: SimulationState;
@@ -125,4 +125,70 @@ export function mockClientTurn(params: {
   else if (!f.empathic && !f.reflective) parts.push(line("neutral"));
 
   return { reply: parts.join(" "), disclosedIds: [], lineKeys: used };
+}
+
+const STANCE_RANK = { settled: 0, uneasy: 1, irritated: 2, leaving: 3, left: 4 } as const;
+
+function pickFrom(items: string[], seed: string): string {
+  return items[Math.floor(((jitter(seed) + 1) / 2) * items.length) % items.length]!;
+}
+
+/**
+ * Offline, rule-based fictional client (clearly labelled as a demo simulator in the UI).
+ * Rupture layer over the base reply: final warning, walk-out, response to repair, and
+ * non-verbal cues — all drawn from the scenario's own content.
+ */
+export function mockClientTurn(params: {
+  config: ScenarioConfig;
+  stateBefore: SimulationState;
+  stateAfter: SimulationState;
+  studentText: string;
+  seed: string;
+}): ClientTurn {
+  const { config, stateBefore, stateAfter, seed } = params;
+  const r = config.rupture;
+  const cues = config.nonverbalCues;
+  const before = stateBefore.stance;
+  const after = stateAfter.stance;
+  const cue = (kind: keyof typeof cues) => `[${pickFrom(cues[kind], `${seed}:cue:${kind}`)}]`;
+
+  if (after === "left") {
+    return {
+      reply: `${cue("leaving")} ${pickFrom(r.exitLines, `${seed}:exit`)}`,
+      disclosedIds: [],
+      lineKeys: [],
+    };
+  }
+  if (stateAfter.repairedThisTurn) {
+    return {
+      reply: `${cue("warming")} ${pickFrom(r.repairResponses, `${seed}:repair`)}`,
+      disclosedIds: [],
+      lineKeys: [],
+    };
+  }
+  if (after === "leaving") {
+    return {
+      reply: `${cue("leaving")} ${pickFrom(r.warningLines.leaving, `${seed}:warn`)}`,
+      disclosedIds: [],
+      lineKeys: [],
+    };
+  }
+  if (STANCE_RANK[after] > STANCE_RANK[before] && (after === "uneasy" || after === "irritated")) {
+    return {
+      reply: `${cue(after)} ${pickFrom(r.warningLines[after], `${seed}:warn`)}`,
+      disclosedIds: [],
+      lineKeys: [],
+    };
+  }
+
+  const base = baseClientTurn(params);
+  if (STANCE_RANK[after] < STANCE_RANK[before])
+    return { ...base, reply: `${cue("warming")} ${base.reply}` };
+  // Occasional cue reflecting the current state, so non-verbal signals are part of the conversation.
+  if (jitter(`${seed}:cuechance`) > 0.35) {
+    const kind =
+      after === "settled" ? (stateAfter.emotion.trust > 0.6 ? "warming" : "settled") : after;
+    return { ...base, reply: `${cue(kind)} ${base.reply}` };
+  }
+  return base;
 }

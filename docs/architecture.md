@@ -88,6 +88,36 @@ The **client simulator** and the **assessor** are separate.
    and new state are written in one transaction guarded by optimistic concurrency. Retries with the
    same `clientMessageId` return the original pair.
 
+## Rupture, repair and walk-outs
+
+The engine also tracks **frustration** (0-1, separate from distress) and a **stance**:
+`settled → uneasy → irritated → leaving → left`. All of it is decided server-side in
+`simulation/state.ts`; providers (AI or the offline simulator) only voice the stance.
+
+- Frustration rises with dismissive or directive responses (judgement/minimising, early advice,
+  definitive formulations, stacked questions…) and eases with empathy, reflection, collaboration and
+  — most strongly — explicit **repair** (acknowledging the strain, apologising, inviting feedback).
+  Changes are capped per turn; thresholds are `uneasy 0.3`, `irritated 0.5`, `leaving 0.68`.
+- **Walk-out needs a final warning:** only a client already in `leaving` can move to `left`, and only
+  if the student's next turn doesn't bring frustration down. A single remark never ends a session.
+- Per-scenario `rupture.tolerance` (`off | high | medium | low`) scales sensitivity; `off` clients
+  (e.g. the beginner scenario) become frustrated and withdraw but never leave. Each scenario supplies
+  its own warning lines, exit lines, repair responses and `nonverbalCues`.
+- Clients may express frustration in words and by leaving; prompts forbid insults, threats or abuse.
+- Replies can carry non-verbal cues as `[stage directions]`; both apps render them via `splitReply`.
+- When the client leaves, the exit message, the state and `status=COMPLETED, endReason=CLIENT_LEFT`
+  are written in one transaction, the assessment job is created, and feedback runs immediately. The
+  assessor receives the outcome and timeline and addresses rupture and repair (as a learning moment,
+  never a "fail").
+- A per-turn **timeline** (comfort/trust, frustration, stance, repair) is stored in the session state
+  and shown after the session in the report (web chart with table view; Android "turning points").
+- **Guided practice** (opt-in, beginner scenarios only) shows a word-only "Leah seems: cautious" line
+  after each reply. There is deliberately no live numeric meter: the simulated client must not coach
+  the student during the session, and students should learn to read the client's cues.
+
+Chart colours: comfort `#00897b`, frustration `#6f62bd` (dashed), validated for contrast and colour
+vision deficiency on the light surface.
+
 ## Session lifecycle
 
 `POST /api/sessions` (scenario access + monthly allowance + acknowledgement required) →

@@ -12,6 +12,7 @@ import {
   type TranscriptMessageRef,
 } from "@psycoach/shared";
 import { extractJson, type TextProvider } from "../ai/providers";
+import type { SessionOutcome } from "./mock-assessor";
 
 /** Shape the model is asked to return; server fills metadata and re-validates the final report. */
 const LlmAssessmentSchema = z.object({
@@ -50,9 +51,21 @@ const LlmAssessmentSchema = z.object({
   limitations: z.array(z.string()).default([]),
 });
 
-export function buildAssessorPrompt(config: ScenarioConfig): string {
+export function buildAssessorPrompt(config: ScenarioConfig, outcome?: SessionOutcome): string {
   const rubric = config.assessmentRubric;
+  const strained = outcome?.timeline.filter((t) => t.stance !== "settled") ?? [];
+  const repaired = outcome?.timeline.filter((t) => t.repaired) ?? [];
   return [
+    ...(outcome
+      ? [
+          `Session outcome: ${outcome.endedByClient ? `the fictional client WALKED OUT (ended the session early)` : "the student ended the session"}.`,
+          strained.length
+            ? `The simulated relationship became strained after student messages ${strained.map((t) => `#${t.sequenceNumber}`).join(", ")}${repaired.length ? `; repair attempts at ${repaired.map((t) => `#${t.sequenceNumber}`).join(", ")}` : ""}.`
+            : "The simulated relationship did not become strained.",
+          "Where relevant, address rupture and repair within rapport_collaboration (what preceded the strain, any repair attempts, alternatives), supportively and with evidence. A walk-out is a learning moment, not a failure verdict.",
+          "",
+        ]
+      : []),
     "You are an educational assessor for PsychCoach, a counselling-skills TRAINING simulation for adult students. The client in the transcript is FICTIONAL and AI-simulated.",
     "Evaluate only observable evidence in the student's messages. Do not speculate about the student's intentions or personality.",
     "",
@@ -103,9 +116,10 @@ export async function llmAssess(
   provider: TextProvider,
   config: ScenarioConfig,
   transcript: TranscriptMessageRef[],
+  outcome?: SessionOutcome,
 ): Promise<LlmAssessmentResult> {
   const result = await provider.complete({
-    system: buildAssessorPrompt(config),
+    system: buildAssessorPrompt(config, outcome),
     messages: [{ role: "user", content: `Transcript:\n${formatTranscript(transcript)}` }],
     maxTokens: 4000,
     temperature: 0.2,

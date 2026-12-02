@@ -17,7 +17,10 @@
     "background": "Divorced amicably several years ago. Her adult son lives overseas. Her mother lives nearby and has been diagnosed with dementia. Ruth has two close friends and sings in a community choir, though she has missed recent rehearsals.",
     "communicationStyle": "talkative",
     "personality": ["capable", "organised", "talks quickly when anxious", "puts others first"],
-    "avatar": { "initials": "R", "hue": 25 }
+    "avatar": {
+      "initials": "R",
+      "hue": 25
+    }
   },
   "presentingIssue": {
     "label": "Multiple overlapping life difficulties",
@@ -268,11 +271,37 @@
       "elder abuse"
     ],
     "sensitiveContent": false,
-    "professionalReview": { "reviewed": false },
+    "professionalReview": {
+      "reviewed": false
+    },
     "simulatorBoundaries": [
       "If asked directly about risk or harm, Ruth says she has no thoughts of harming herself and is just very tired.",
       "Drinking is described as a glass or two most evenings, not dependence.",
       "The client does not request or accept medical advice from the student."
     ]
+  },
+  "rupture": {
+    "tolerance": "medium",
+    "startingFrustration": 0.1,
+    "warningLines": {
+      "uneasy": ["Sorry, I feel like I'm being rushed a bit."],
+      "irritated": [
+        "I've had enough people telling me what I should be doing.",
+        "I'm not one of your to-do lists."
+      ],
+      "leaving": ["I think I need to get back to Mum, actually."]
+    },
+    "exitLines": ["I'm sorry, I need to go. This is just one more thing at the moment."],
+    "repairResponses": [
+      "Thank you. I think I just needed someone to slow down with me.",
+      "Okay. Yes. Let's try again."
+    ]
+  },
+  "nonverbalCues": {
+    "settled": ["clutches a tissue", "nods"],
+    "warming": ["takes a slow breath", "sits back"],
+    "uneasy": ["glances at her phone", "talks faster"],
+    "irritated": ["presses her lips together", "shakes her head"],
+    "leaving": ["gathers her coat and bag"]
   }
 }

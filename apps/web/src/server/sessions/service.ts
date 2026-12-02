@@ -8,6 +8,7 @@ import type {
   SessionSummaryDTO,
 } from "@psycoach/shared";
 import type { z } from "zod";
+import { signalWords, type ClientSignal, type ScenarioConfig } from "@psycoach/shared";
 import type { SessionMessage } from "@prisma/client";
 import { prisma } from "../db";
 import { logger } from "../logger";
@@ -16,7 +17,7 @@ import { getSimulatorProvider, simulatorInfo } from "../ai/config";
 import type { TextProvider } from "../ai/providers";
 import { assertScenarioAccess, assertSessionAllowance, getEntitlements } from "../entitlements";
 import { getPublishedScenario, getScenarioVersionConfig } from "../scenarios";
-import { initialState, parseState } from "../simulation/state";
+import { initialState, parseState, type SimulationState } from "../simulation/state";
 import { generateClientTurn } from "../simulation/simulator";
 import { ensureAssessmentJob } from "../assessment/service";
 
@@ -113,6 +114,7 @@ function toSummaryDTO(s: SessionWithRelations): SessionSummaryDTO {
     durationSeconds: s.durationSeconds,
     messageCount: s._count.messages,
     assessmentStatus: s.assessment?.status ?? null,
+    endReason: s.endReason ?? null,
   };
 }
 
@@ -178,6 +180,8 @@ export async function getSessionDetail(
     },
     simulator: sim,
     limits: { maxStudentMessages: ent.limits.maxStudentMessagesPerSession, studentMessagesUsed },
+    guidedAvailable: guidedAvailable(config),
+    clientSignal: clientSignalFor(config, state),
     debrief: isDone
       ? {
           hiddenBackground: config.hiddenBackground,
@@ -187,6 +191,14 @@ export async function getSessionDetail(
           notDisclosed: config.disclosureMap
             .filter((d) => !state.disclosed.includes(d.id))
             .map((d) => ({ topic: d.topic, summary: d.summary })),
+          timeline: state.timeline.map((t) => ({
+            turn: t.turn,
+            sequenceNumber: t.sequenceNumber,
+            trust: t.trust,
+            frustration: t.frustration,
+            stance: t.stance,
+            repaired: t.repaired,
+          })),
         }
       : null,
   };
@@ -216,10 +228,15 @@ export async function sendMessage(
     });
     if (reply) {
       const used = await prisma.sessionMessage.count({ where: { sessionId, speaker: "STUDENT" } });
+      const cfg = await getScenarioVersionConfig(session.scenarioId, session.scenarioVersion);
+      const ended = session.endReason === "CLIENT_LEFT";
       return {
         studentMessage: toMessageDTO(existing),
         clientMessage: toMessageDTO(reply),
         limits: { maxStudentMessages: max, studentMessagesUsed: used },
+        sessionEnded: ended,
+        endReason: session.endReason ?? null,
+        clientSignal: clientSignalFor(cfg, parseState(session.simulationState, cfg)),
       };
     }
   }
@@ -248,6 +265,7 @@ export async function sendMessage(
         ? null
         : getSimulatorProvider();
   const started = Date.now();
+  const nextSeq = (history.at(-1)?.sequenceNumber ?? 0) + 1;
   let result;
   try {
     result = await generateClientTurn({
@@ -257,6 +275,7 @@ export async function sendMessage(
       studentText: input.content,
       seed: `${sessionId}:${studentCount}`,
       provider,
+      studentSequenceNumber: nextSeq,
     });
   } catch (err) {
     logger.warn("session.simulator_error", {
@@ -271,7 +290,9 @@ export async function sendMessage(
     );
   }
 
-  const nextSeq = (history.at(-1)?.sequenceNumber ?? 0) + 1;
+  // The client walking out ends the session in the same transaction as their exit line.
+  const clientLeft = result.state.stance === "left";
+  const now = new Date();
   try {
     const [studentMessage, clientMessage] = await prisma.$transaction(async (tx) => {
       // Optimistic concurrency: only advance if the session is still active and unchanged.
@@ -279,7 +300,15 @@ export async function sendMessage(
         where: { id: sessionId, userId, status: "ACTIVE", lastActivityAt: session.lastActivityAt },
         data: {
           simulationState: result.state as unknown as Prisma.InputJsonValue,
-          lastActivityAt: new Date(),
+          lastActivityAt: now,
+          ...(clientLeft
+            ? {
+                status: "COMPLETED" as const,
+                completedAt: now,
+                endReason: "CLIENT_LEFT" as const,
+                durationSeconds: computeDurationSeconds(session.startedAt, now, now),
+              }
+            : {}),
         },
       });
       if (updated.count !== 1)
@@ -320,11 +349,19 @@ export async function sendMessage(
       provider: result.provider,
       ms: Date.now() - started,
       seq: nextSeq,
+      stance: result.state.stance,
     });
+    if (clientLeft) {
+      await ensureAssessmentJob(sessionId);
+      logger.info("session.client_left", { sessionId, userId, turns: result.state.studentTurns });
+    }
     return {
       studentMessage: toMessageDTO(studentMessage),
       clientMessage: toMessageDTO(clientMessage),
       limits: { maxStudentMessages: max, studentMessagesUsed: studentCount + 1 },
+      sessionEnded: clientLeft,
+      endReason: clientLeft ? "CLIENT_LEFT" : null,
+      clientSignal: clientSignalFor(config, result.state),
     };
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
@@ -399,6 +436,7 @@ export async function completeSession(userId: string, sessionId: string) {
       data: {
         status: "COMPLETED",
         completedAt: now,
+        endReason: "STUDENT_ENDED",
         durationSeconds: computeDurationSeconds(session.startedAt, session.lastActivityAt, now),
       },
     });
@@ -419,4 +457,17 @@ export async function deleteAllSessions(userId: string) {
   const res = await prisma.session.deleteMany({ where: { userId } });
   logger.info("session.deleted_all", { userId, count: res.count });
   return res.count;
+}
+
+/** The opt-in guided practice indicator is offered on beginner scenarios only. */
+export function guidedAvailable(config: ScenarioConfig): boolean {
+  return config.difficulty === "beginner";
+}
+
+export function clientSignalFor(
+  config: ScenarioConfig,
+  state: SimulationState,
+): ClientSignal | null {
+  if (!guidedAvailable(config)) return null;
+  return { stance: state.stance, words: signalWords(state.stance, state.emotion.trust) };
 }

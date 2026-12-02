@@ -13,18 +13,25 @@ import {
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import NetInfo from "@react-native-community/netinfo";
 import { AudioModule } from "expo-audio";
-import { MAX_MESSAGE_LENGTH, type MessageDTO, type SessionDetailDTO } from "@psycoach/shared";
+import {
+  MAX_MESSAGE_LENGTH,
+  type ClientSignal,
+  type MessageDTO,
+  type SessionDetailDTO,
+} from "@psycoach/shared";
 import { colors, fontSizes, minTouchTarget, radii, spacing } from "@psycoach/ui";
 import {
   Avatar,
   Badge,
   Button,
+  Card,
   ErrorState,
   Loading,
   Notice,
   OfflineBanner,
   t,
 } from "@/components/ui";
+import { ClientReply } from "@/components/client-reply";
 import { api } from "@/lib/client";
 import { newClientMessageId } from "@/lib/api";
 
@@ -87,6 +94,9 @@ export default function SessionRoom() {
   const [session, setSession] = useState<SessionDetailDTO | null>(null);
   const [messages, setMessages] = useState<Local[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [clientLeft, setClientLeft] = useState(false);
+  const [guided, setGuided] = useState(false);
+  const [signal, setSignal] = useState<ClientSignal | null>(null);
   const [draft, setDraft] = useState("");
   const [waiting, setWaiting] = useState(false);
   const [ending, setEnding] = useState(false);
@@ -98,6 +108,7 @@ export default function SessionRoom() {
       const s = await api.session(id);
       if (s.status !== "ACTIVE") return router.replace(`/report/${id}`);
       setSession(s);
+      setSignal(s.clientSignal);
       setMessages((prev) => [...s.messages, ...prev.filter((m) => m.failed)]);
       setLoadError(null);
     } catch (e) {
@@ -124,6 +135,8 @@ export default function SessionRoom() {
         res.studentMessage,
         res.clientMessage,
       ]);
+      if (res.clientSignal) setSignal(res.clientSignal);
+      if (res.sessionEnded) setClientLeft(true);
     } catch (e) {
       setMessages((prev) =>
         prev.map((m) =>
@@ -188,7 +201,7 @@ export default function SessionRoom() {
     );
   if (!session) return <Loading label="Loading session" />;
   const used = messages.filter((m) => m.speaker === "STUDENT" && !m.failed).length;
-  const atLimit = used >= session.limits.maxStudentMessages;
+  const atLimit = used >= session.limits.maxStudentMessages || clientLeft;
 
   return (
     <KeyboardAvoidingView
@@ -223,7 +236,26 @@ export default function SessionRoom() {
         <Badge label="Fictional client" tone="lavender" />
         {session.simulator.mock && <Badge label="Demo simulator" />}
         <Badge label={`${used}/${session.limits.maxStudentMessages} messages`} />
+        {session.guidedAvailable && (
+          <Pressable
+            accessibilityRole="switch"
+            accessibilityState={{ checked: guided }}
+            accessibilityLabel={`Guided practice: show how ${session.client.name} seems`}
+            onPress={() => setGuided((g) => !g)}
+            style={{ minHeight: minTouchTarget, justifyContent: "center" }}
+          >
+            <Badge
+              label={`Guided practice: ${guided ? "on" : "off"}`}
+              tone={guided ? "teal" : "neutral"}
+            />
+          </Pressable>
+        )}
       </View>
+      {guided && signal && !clientLeft && (
+        <Text style={[t.small, { paddingHorizontal: spacing.md }]} accessibilityLiveRegion="polite">
+          {session.client.name} seems: {signal.words} (guided practice aid)
+        </Text>
+      )}
       {session.interactionMode === "VOICE" && <VoiceNotice sessionId={id} />}
       <FlatList
         ref={listRef}
@@ -237,7 +269,23 @@ export default function SessionRoom() {
           </Text>
         }
         ListFooterComponent={
-          waiting ? (
+          clientLeft ? (
+            <Card style={{ gap: spacing.md }}>
+              <Text style={t.h2} accessibilityLiveRegion="polite">
+                {session.client.name} has ended the session
+              </Text>
+              <Text style={t.body}>
+                Ruptures like this happen in real practice too. Your feedback looks at what led here
+                and what might have helped repair it.
+              </Text>
+              <Button title="See your feedback" onPress={() => router.replace(`/report/${id}`)} />
+              <Button
+                title="Try this scenario again"
+                variant="secondary"
+                onPress={() => router.replace(`/scenario/${session.scenario.slug}`)}
+              />
+            </Card>
+          ) : waiting ? (
             <Text style={t.small} accessibilityLiveRegion="polite">
               {session.client.name} is responding…
             </Text>
@@ -255,18 +303,17 @@ export default function SessionRoom() {
                 hue={session.client.avatar.hue}
                 size={32}
               />
-              <Text
+              <View
                 style={{
                   backgroundColor: colors.white,
                   borderRadius: radii.lg,
                   padding: spacing.md,
-                  fontSize: fontSizes.md,
-                  color: colors.ink900,
                   flexShrink: 1,
+                  gap: 4,
                 }}
               >
-                {m.content}
-              </Text>
+                <ClientReply text={m.content} />
+              </View>
             </View>
           ) : (
             <View
@@ -328,9 +375,11 @@ export default function SessionRoom() {
           editable={!atLimit && !ending}
           multiline
           placeholder={
-            atLimit
-              ? "Message limit reached — end the session"
-              : `Respond to ${session.client.name}…`
+            clientLeft
+              ? `${session.client.name} has left the session`
+              : atLimit
+                ? "Message limit reached — end the session"
+                : `Respond to ${session.client.name}…`
           }
           placeholderTextColor={colors.slate400}
           style={{

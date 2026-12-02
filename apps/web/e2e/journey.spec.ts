@@ -99,3 +99,23 @@ test("guest can practise without registering", async ({ page }) => {
   await composer.press("Enter");
   await expect(page.getByRole("log").getByText(/exams/).last()).toBeVisible();
 });
+
+test("guided practice shows a word-only indicator on beginner scenarios", async ({ page }) => {
+  await page.goto("/login");
+  await page.waitForLoadState("networkidle");
+  await page.getByText("I confirm I am 18 or over and understand").click();
+  await page.getByRole("button", { name: "Continue as guest" }).click();
+  await expect(page).toHaveURL(/\/dashboard/);
+  await page.goto("/scenarios/anxious-student");
+  await page
+    .getByLabel("I understand this is a training simulation with a fictional client.")
+    .check();
+  await page.getByRole("button", { name: "Start session" }).click();
+  await expect(page).toHaveURL(/\/session\//);
+  await page.getByLabel(/Guided practice/).check();
+  const composer = page.getByLabel("Your response to Leah");
+  await composer.fill("Hi Leah, what brings you here today?");
+  await composer.press("Enter");
+  await expect(page.getByText("Leah seems:")).toBeVisible();
+  await expect(page.getByText("(guided practice aid)")).toBeVisible();
+});

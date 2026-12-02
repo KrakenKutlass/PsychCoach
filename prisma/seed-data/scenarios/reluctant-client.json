@@ -17,7 +17,10 @@
     "background": "Has worked at the same company for fourteen years and was promoted to manage a larger team last year. Lives with their long-term partner. Values competence and self-reliance.",
     "communicationStyle": "guarded",
     "personality": ["dry humour", "practical", "private", "values straight talking"],
-    "avatar": { "initials": "A", "hue": 175 }
+    "avatar": {
+      "initials": "A",
+      "hue": 175
+    }
   },
   "presentingIssue": {
     "label": "Work-related stress",
@@ -230,10 +233,36 @@
       "workplace harassment claims"
     ],
     "sensitiveContent": false,
-    "professionalReview": { "reviewed": false },
+    "professionalReview": {
+      "reviewed": false
+    },
     "simulatorBoundaries": [
       "If asked about risk, the client says they are stressed and tired but have no thoughts of harming themselves.",
       "The client does not disclose illegal workplace practices."
     ]
+  },
+  "rupture": {
+    "tolerance": "low",
+    "startingFrustration": 0.25,
+    "warningLines": {
+      "uneasy": ["Right. And this helps how, exactly?"],
+      "irritated": [
+        "I've got a hundred things to do. I don't need a lecture.",
+        "You don't know my job."
+      ],
+      "leaving": ["I'll be honest, I'm about done here.", "I'm not sure what else there is to say."]
+    },
+    "exitLines": [
+      "I'm going to stop there. I'll tell occupational health I came.",
+      "No. I'm done for today."
+    ],
+    "repairResponses": ["Okay. That's fair, I suppose.", "Fine. I appreciate you saying that."]
+  },
+  "nonverbalCues": {
+    "settled": ["leans back", "nods once"],
+    "warming": ["uncrosses arms", "the jaw unclenches slightly"],
+    "uneasy": ["checks phone", "taps a foot"],
+    "irritated": ["folds arms", "stares at the wall"],
+    "leaving": ["stands up", "picks up car keys"]
   }
 }

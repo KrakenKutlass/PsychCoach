@@ -152,6 +152,12 @@ enum SessionStatus {
   ABANDONED
 }
 
+/// Why a completed session ended.
+enum SessionEndReason {
+  STUDENT_ENDED
+  CLIENT_LEFT
+}
+
 /// A practice (simulation) session. Not to be confused with AuthSession.
 model Session {
   id                    String            @id @default(cuid())
@@ -170,6 +176,7 @@ model Session {
   startedAt             DateTime          @default(now())
   lastActivityAt        DateTime          @default(now())
   completedAt           DateTime?
+  endReason             SessionEndReason?
   durationSeconds       Int?
   messages              SessionMessage[]
   assessment            SessionAssessment?

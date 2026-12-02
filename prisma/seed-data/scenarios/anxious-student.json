@@ -17,7 +17,10 @@
     "background": "Lives in shared student housing; works two evening shifts a week at a café. Gets on well with her flatmates but has not told them how she is feeling.",
     "communicationStyle": "hesitant",
     "personality": ["conscientious", "polite", "self-deprecating humour", "quick to apologise"],
-    "avatar": { "initials": "L", "hue": 205 }
+    "avatar": {
+      "initials": "L",
+      "hue": 205
+    }
   },
   "presentingIssue": {
     "label": "Exam anxiety",
@@ -249,10 +252,30 @@
     "contentNotes": ["Exam-related anxiety and sleep difficulties"],
     "outOfScope": ["self-harm", "suicidal ideation", "substance misuse", "medical emergency"],
     "sensitiveContent": false,
-    "professionalReview": { "reviewed": false },
+    "professionalReview": {
+      "reviewed": false
+    },
     "simulatorBoundaries": [
       "If the student raises risk, the client says she has no thoughts of harming herself and that the main issue is stress.",
       "The client does not give or request medical advice."
     ]
+  },
+  "rupture": {
+    "tolerance": "off",
+    "startingFrustration": 0.05,
+    "warningLines": {
+      "uneasy": ["Sorry, I don't think I'm explaining it very well."],
+      "irritated": ["I... don't really know what to say to that.", "Okay. I guess."],
+      "leaving": ["Maybe this was a mistake. I can just try harder on my own."]
+    },
+    "exitLines": ["Sorry. I think I'm going to go now."],
+    "repairResponses": ["Oh. Okay. Thanks for saying that.", "That's alright. It's fine, honestly."]
+  },
+  "nonverbalCues": {
+    "settled": ["nods", "fiddles with her sleeve"],
+    "warming": ["smiles slightly", "lets out a breath"],
+    "uneasy": ["looks down at her hands", "goes quiet"],
+    "irritated": ["shrinks back in her chair", "avoids eye contact"],
+    "leaving": ["reaches for her bag"]
   }
 }

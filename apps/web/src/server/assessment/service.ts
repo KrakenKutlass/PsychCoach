@@ -79,12 +79,16 @@ export async function runAssessment(
       content: m.content,
     }));
 
+    const outcome = {
+      endedByClient: session.endReason === "CLIENT_LEFT",
+      timeline: state.timeline,
+    };
     const provider = opts.provider !== undefined ? opts.provider : getAssessorProvider();
     let report: AssessmentReport;
     let providerId = "mock";
     if (provider) {
       try {
-        const res = await llmAssess(provider, config, transcript);
+        const res = await llmAssess(provider, config, transcript, outcome);
         report = res.report;
         providerId = provider.id;
         await prisma.usageRecord.create({
@@ -101,13 +105,13 @@ export async function runAssessment(
           sessionId,
           error: err instanceof Error ? err.message : "unknown",
         });
-        report = mockAssess({ config, transcript, disclosedIds: state.disclosed });
+        report = mockAssess({ config, transcript, disclosedIds: state.disclosed, outcome });
         report.limitations.unshift(
           "The AI assessor was unavailable or returned invalid output, so PsychCoach's offline rule-based feedback was used instead.",
         );
       }
     } else {
-      report = mockAssess({ config, transcript, disclosedIds: state.disclosed });
+      report = mockAssess({ config, transcript, disclosedIds: state.disclosed, outcome });
     }
 
     // Defence in depth: re-verify every quote and validate the final schema before storing.

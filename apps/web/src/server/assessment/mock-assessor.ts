@@ -12,6 +12,12 @@ import {
   type TranscriptMessageRef,
 } from "@psycoach/shared";
 import { analyseUtterance, type FeatureKey, type UtteranceAnalysis } from "../simulation/analysis";
+import type { TimelinePoint } from "../simulation/state";
+
+export interface SessionOutcome {
+  endedByClient: boolean;
+  timeline: TimelinePoint[];
+}
 
 interface StudentTurn {
   msg: TranscriptMessageRef;
@@ -105,9 +111,10 @@ const RULES: Record<AssessmentDimensionKey, DimensionRule> = {
     opportunity: "There may be room to slow down and explore a specific example in more depth.",
   },
   rapport_collaboration: {
-    positive: ["collaborative", "greeting", "checkingUnderstanding"],
+    positive: ["collaborative", "greeting", "checkingUnderstanding", "repair"],
     negative: ["advice", "judgemental"],
     positiveNote: {
+      repair: "Repair attempt: acknowledged the strain or apologised",
       collaborative: "Collaborative invitation",
       greeting: "Warm opening",
       checkingUnderstanding: "Checked understanding with the client",
@@ -238,6 +245,8 @@ export function mockAssess(params: {
   config: ScenarioConfig;
   transcript: TranscriptMessageRef[];
   disclosedIds: string[];
+  /** How the session ended and the comfort timeline, for rupture-and-repair feedback. */
+  outcome?: SessionOutcome;
   now?: Date;
 }): AssessmentReport {
   const { config, transcript } = params;
@@ -327,6 +336,18 @@ export function mockAssess(params: {
   if (strongest.length)
     highlights.push(`Most visible in this session: ${strongest.slice(0, 3).join(", ")}.`);
   if (openQs > 0) highlights.push(`You asked open questions in ${openQs} message(s).`);
+  const name = config.clientProfile.name;
+  const outcome = params.outcome;
+  const repairs = outcome?.timeline.filter((t) => t.repaired) ?? [];
+  const firstStrain = outcome?.timeline.find((t) => t.stance !== "settled");
+  if (outcome?.endedByClient)
+    highlights.unshift(
+      `${name} ended the session early after the working relationship became strained. Ruptures like this are a common and valuable learning moment — the timeline shows where things shifted.`,
+    );
+  if (repairs.length)
+    highlights.push(
+      `You noticed a strain and attempted a repair${repairs[0]?.sequenceNumber ? ` (message #${repairs[0].sequenceNumber})` : ""}.`,
+    );
   if (notDisclosed.length)
     highlights.push(
       `${notDisclosed.length} part(s) of ${config.clientProfile.name}'s background were not disclosed in this session — this is normal in a short conversation.`,
@@ -344,6 +365,11 @@ export function mockAssess(params: {
     highlights: highlights.slice(0, 5),
     dimensions,
     reflectiveQuestions: [
+      ...(firstStrain
+        ? [
+            `Things started to feel strained for ${name} around message #${firstStrain.sequenceNumber ?? firstStrain.turn}. What was happening for you at that point, and what might a repair have sounded like?`,
+          ]
+        : []),
       `What did you notice in yourself during the conversation with ${config.clientProfile.name}?`,
       "Was there a moment where you felt pulled to fix or advise? What happened next?",
       notDisclosed[0]
