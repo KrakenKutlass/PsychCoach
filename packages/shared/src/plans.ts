@@ -103,7 +103,23 @@ export interface SubscriptionLike {
   currentPeriodEnd: Date | null;
 }
 
-const ENTITLED_STATUSES = new Set(["active", "trialing", "past_due"]);
+/** "complimentary" = Premium granted by the operator (COMPLIMENTARY_PREMIUM_EMAILS), not billed. */
+const ENTITLED_STATUSES = new Set(["active", "trialing", "past_due", "complimentary"]);
+
+export const COMPLIMENTARY_STATUS = "complimentary";
+
+/** Parses a comma/space/semicolon-separated email list, lower-cased and de-duplicated. */
+export function parseEmailList(raw: string | undefined): string[] {
+  if (!raw) return [];
+  return [
+    ...new Set(
+      raw
+        .split(/[\s,;]+/)
+        .map((e) => e.trim().toLowerCase())
+        .filter((e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)),
+    ),
+  ];
+}
 
 /**
  * Server-side plan resolution. Never trust a plan sent by a client.

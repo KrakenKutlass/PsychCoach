@@ -51,6 +51,14 @@ Change the published port with `WEB_PORT=8080 docker compose up`.
 Behind a TLS-inspecting corporate proxy, build with the proxy CA as a BuildKit secret (never stored
 in a layer): `docker build --secret id=ca_bundle,src=/path/ca.crt -f docker/web.Dockerfile .`
 
+### Complimentary Premium
+
+Set `COMPLIMENTARY_PREMIUM_EMAILS=a@example.com,b@example.com` (in `.env` or your stack manager)
+and redeploy. Listed accounts get Premium with no expiry and no billing: existing accounts on the
+next deploy, new ones the moment they register. Remove an address and redeploy to revoke. Paid
+Stripe subscriptions are never changed. There is no email verification yet, so only list
+addresses whose owners have registered (or will straight away).
+
 ## Local development (without Docker)
 
 Requires Node 22+, pnpm 10 and PostgreSQL 16.

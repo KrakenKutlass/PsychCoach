@@ -73,6 +73,8 @@ const EnvSchema = z.object({
   TRANSCRIPT_RETENTION_DAYS: z.coerce.number().int().min(1).max(3650).default(180),
   TRANSCRIPT_RETENTION_MAX_DAYS: z.coerce.number().int().min(1).max(3650).default(365),
 
+  /** Comma-separated emails that get Premium free of charge (applied on deploy and at sign-up). */
+  COMPLIMENTARY_PREMIUM_EMAILS: optional,
   SMTP_URL: optional,
   EMAIL_FROM: optional,
 });

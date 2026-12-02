@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  parseEmailList,
   DEFAULT_PLAN_LIMITS,
   canAccessScenario,
   remainingAllowance,
@@ -26,6 +27,18 @@ describe("subscription entitlement checks", () => {
     ["active", past, "free"],
   ] as const)("status %s (period end %s) -> %s", (status, end, expected) => {
     expect(resolvePlan({ plan: "premium", status, currentPeriodEnd: end }, now)).toBe(expected);
+  });
+  it("treats operator-granted complimentary premium as premium with no expiry", () => {
+    expect(
+      resolvePlan({ plan: "premium", status: "complimentary", currentPeriodEnd: null }, now),
+    ).toBe("premium");
+  });
+  it("parses complimentary email lists", () => {
+    expect(parseEmailList(" A@x.co.uk, b@x.co.uk;a@x.co.uk  not-an-email ")).toEqual([
+      "a@x.co.uk",
+      "b@x.co.uk",
+    ]);
+    expect(parseEmailList(undefined)).toEqual([]);
   });
   it("does not trust a non-premium plan label even if active", () => {
     expect(resolvePlan({ plan: "free", status: "active", currentPeriodEnd: future }, now)).toBe(

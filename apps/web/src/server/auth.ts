@@ -7,6 +7,7 @@ import { env } from "./env";
 import { sendPasswordResetEmail } from "./email";
 import { cancelSubscriptionsForUser } from "./billing/stripe";
 import { logger } from "./logger";
+import { COMPLIMENTARY_STATUS, parseEmailList } from "@psycoach/shared";
 
 /**
  * The origin the browser actually used to reach this server, derived from the Host header.
@@ -130,6 +131,19 @@ function createAuth() {
               create: { userId: user.id },
               update: {},
             });
+            // Accounts listed in COMPLIMENTARY_PREMIUM_EMAILS get Premium as soon as they register.
+            const listed = parseEmailList(process.env.COMPLIMENTARY_PREMIUM_EMAILS);
+            if (
+              !(user as { isAnonymous?: boolean }).isAnonymous &&
+              listed.includes(user.email.toLowerCase())
+            ) {
+              await prisma.subscription.upsert({
+                where: { userId: user.id },
+                create: { userId: user.id, plan: "premium", status: COMPLIMENTARY_STATUS },
+                update: { plan: "premium", status: COMPLIMENTARY_STATUS, currentPeriodEnd: null },
+              });
+              logger.info("auth.complimentary_premium_granted", { userId: user.id });
+            }
           },
         },
       },

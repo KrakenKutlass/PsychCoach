@@ -5,6 +5,7 @@
  */
 import { PrismaClient, type Prisma } from "@prisma/client";
 import { loadScenarioFiles } from "./scenario-loader";
+import { syncComplimentaryPremium } from "./complimentary";
 
 const prisma = new PrismaClient();
 
@@ -53,7 +54,16 @@ async function main() {
   }
 }
 
+async function complimentary() {
+  const r = await syncComplimentaryPremium(prisma, process.env.COMPLIMENTARY_PREMIUM_EMAILS);
+  // Counts only: never log the email addresses themselves.
+  console.log(
+    `[seed] complimentary premium: ${r.granted} granted, ${r.revoked} revoked, ${r.pendingRegistration} not registered yet`,
+  );
+}
+
 main()
+  .then(complimentary)
   .catch((err) => {
     console.error("[seed] failed", err);
     process.exitCode = 1;
