@@ -20,6 +20,18 @@ describe("complimentary premium", () => {
     expect((await getEntitlements(other.id)).plan).toBe("free");
   });
 
+  it("applies to existing accounts immediately at runtime, and revokes when removed", async () => {
+    const existing = await createUser("AlreadyRegistered");
+    expect((await getEntitlements(existing.id)).plan).toBe("free");
+    process.env.COMPLIMENTARY_PREMIUM_EMAILS = existing.email;
+    expect((await getEntitlements(existing.id)).plan).toBe("premium");
+    expect(
+      (await prisma.subscription.findUniqueOrThrow({ where: { userId: existing.id } })).status,
+    ).toBe("complimentary");
+    delete process.env.COMPLIMENTARY_PREMIUM_EMAILS;
+    expect((await getEntitlements(existing.id)).plan).toBe("free");
+  });
+
   it("grants existing accounts on deploy and revokes when removed, without touching paid subscriptions", async () => {
     const a = await createUser("ExistingA");
     const paid = await createUser("Paying");
@@ -33,10 +45,9 @@ describe("complimentary premium", () => {
       },
     });
 
-    const r1 = await syncComplimentaryPremium(
-      prisma,
-      `${a.email},${paid.email},nobody-${Date.now()}@utopia.test`,
-    );
+    // In production the migrate job and the web app receive the same list.
+    process.env.COMPLIMENTARY_PREMIUM_EMAILS = `${a.email},${paid.email},nobody-${Date.now()}@utopia.test`;
+    const r1 = await syncComplimentaryPremium(prisma, process.env.COMPLIMENTARY_PREMIUM_EMAILS);
     expect(r1.pendingRegistration).toBe(1);
     expect((await getEntitlements(a.id)).plan).toBe("premium");
     expect(
@@ -47,6 +58,7 @@ describe("complimentary premium", () => {
     const again = await syncComplimentaryPremium(prisma, `${a.email},${paid.email}`);
     expect(again.granted).toBe(0);
 
+    process.env.COMPLIMENTARY_PREMIUM_EMAILS = "";
     await syncComplimentaryPremium(prisma, "");
     expect((await getEntitlements(a.id)).plan).toBe("free");
     expect((await getEntitlements(paid.id)).plan).toBe("premium");

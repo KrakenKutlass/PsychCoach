@@ -1,5 +1,7 @@
 import {
+  COMPLIMENTARY_STATUS,
   PLAN_MARKETING,
+  parseEmailList,
   canAccessScenario,
   remainingAllowance,
   resolvePlan,
@@ -18,9 +20,42 @@ export interface Entitlements {
   limits: PlanLimits;
 }
 
-/** Resolves the user's plan from the server-side Subscription record only. */
+const PAID_STATUSES = new Set(["active", "trialing", "past_due"]);
+
+/**
+ * Resolves the user's plan server-side from their Subscription record, applying
+ * COMPLIMENTARY_PREMIUM_EMAILS on every check so operator grants (and revocations) take effect
+ * immediately, without waiting for a deploy step. Paid subscriptions are never modified.
+ */
 export async function getEntitlements(userId: string, now = new Date()): Promise<Entitlements> {
-  const sub = await prisma.subscription.findUnique({ where: { userId } });
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { email: true, isAnonymous: true, subscription: true },
+  });
+  let sub = user?.subscription ?? null;
+  const listed =
+    !!user &&
+    !user.isAnonymous &&
+    parseEmailList(process.env.COMPLIMENTARY_PREMIUM_EMAILS).includes(user.email.toLowerCase());
+  const paid = !!sub?.providerSubscriptionId && PAID_STATUSES.has(sub.status);
+
+  if (listed && !paid && !(sub?.status === COMPLIMENTARY_STATUS && sub.plan === "premium")) {
+    sub = await prisma.subscription.upsert({
+      where: { userId },
+      create: { userId, plan: "premium", status: COMPLIMENTARY_STATUS },
+      update: {
+        plan: "premium",
+        status: COMPLIMENTARY_STATUS,
+        currentPeriodEnd: null,
+        cancelAtPeriodEnd: false,
+      },
+    });
+  } else if (!listed && sub?.status === COMPLIMENTARY_STATUS) {
+    sub = await prisma.subscription.update({
+      where: { userId },
+      data: { plan: "free", status: "inactive" },
+    });
+  }
   const plan = resolvePlan(sub, now);
   return { plan, limits: planLimits()[plan] };
 }
@@ -62,8 +97,9 @@ export async function assertSessionAllowance(userId: string, ent: Entitlements) 
 }
 
 export async function getUsageDTO(userId: string): Promise<UsageDTO> {
-  const [ent, usage, sub] = await Promise.all([
-    getEntitlements(userId),
+  // Entitlements first: they may apply a complimentary grant that the subscription read should see.
+  const ent = await getEntitlements(userId);
+  const [usage, sub] = await Promise.all([
     getMonthlyUsage(userId),
     prisma.subscription.findUnique({ where: { userId } }),
   ]);
