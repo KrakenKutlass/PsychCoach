@@ -40,15 +40,56 @@ services:
     restart: unless-stopped
     ports:
       - "${WEB_PORT:-3000}:3000"
-    env_file:
-      - path: .env
-        required: false
+    # Every setting is passed through explicitly, so it works whether values come from a .env file
+    # next to this compose file, shell variables, or a stack manager (Dockhand, Portainer...) that
+    # only uses its variables for ${VAR} interpolation. Unset values stay empty (= feature off).
     environment:
       NODE_ENV: production
       APP_URL: ${APP_URL:-http://localhost:3000}
       DATABASE_URL: postgresql://${POSTGRES_USER:-psycoach}:${POSTGRES_PASSWORD:-change-me}@db:5432/${POSTGRES_DB:-psycoach}
       # Must be set to a long random value outside local testing (see .env.example).
       AUTH_SECRET: ${AUTH_SECRET:-local-docker-only-secret-change-me-0123456789}
+      AUTH_TRUSTED_ORIGINS: ${AUTH_TRUSTED_ORIGINS:-}
+      GUEST_ACCESS_ENABLED: ${GUEST_ACCESS_ENABLED:-true}
+      GUEST_RETENTION_DAYS: ${GUEST_RETENTION_DAYS:-7}
+      RATE_LIMIT_DISABLED: ${RATE_LIMIT_DISABLED:-}
+      # AI: text simulator + feedback
+      AI_TEXT_PROVIDER: ${AI_TEXT_PROVIDER:-}
+      AI_TEXT_API_KEY: ${AI_TEXT_API_KEY:-}
+      AI_TEXT_MODEL: ${AI_TEXT_MODEL:-}
+      AI_TEXT_BASE_URL: ${AI_TEXT_BASE_URL:-}
+      AI_TEXT_TIMEOUT_MS: ${AI_TEXT_TIMEOUT_MS:-}
+      AI_TEXT_JSON_MODE: ${AI_TEXT_JSON_MODE:-}
+      AI_TEXT_EXTRA_BODY: ${AI_TEXT_EXTRA_BODY:-}
+      AI_ASSESSMENT_PROVIDER: ${AI_ASSESSMENT_PROVIDER:-}
+      AI_ASSESSMENT_API_KEY: ${AI_ASSESSMENT_API_KEY:-}
+      AI_ASSESSMENT_MODEL: ${AI_ASSESSMENT_MODEL:-}
+      AI_ASSESSMENT_BASE_URL: ${AI_ASSESSMENT_BASE_URL:-}
+      AI_ASSESSMENT_TIMEOUT_MS: ${AI_ASSESSMENT_TIMEOUT_MS:-}
+      AI_ASSESSMENT_JSON_MODE: ${AI_ASSESSMENT_JSON_MODE:-}
+      AI_ASSESSMENT_EXTRA_BODY: ${AI_ASSESSMENT_EXTRA_BODY:-}
+      # AI: voice
+      AI_VOICE_PROVIDER: ${AI_VOICE_PROVIDER:-}
+      AI_VOICE_API_KEY: ${AI_VOICE_API_KEY:-}
+      AI_VOICE_MODEL: ${AI_VOICE_MODEL:-}
+      AI_VOICE_NAME: ${AI_VOICE_NAME:-}
+      # Billing
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      STRIPE_PRICE_PREMIUM_MONTHLY: ${STRIPE_PRICE_PREMIUM_MONTHLY:-}
+      PREMIUM_PRICE_DISPLAY: ${PREMIUM_PRICE_DISPLAY:-}
+      # Plan allowances (blank = built-in defaults)
+      FREE_MONTHLY_SESSIONS: ${FREE_MONTHLY_SESSIONS:-}
+      FREE_MAX_MESSAGES_PER_SESSION: ${FREE_MAX_MESSAGES_PER_SESSION:-}
+      FREE_MONTHLY_VOICE_MINUTES: ${FREE_MONTHLY_VOICE_MINUTES:-}
+      PREMIUM_MONTHLY_SESSIONS: ${PREMIUM_MONTHLY_SESSIONS:-}
+      PREMIUM_MAX_MESSAGES_PER_SESSION: ${PREMIUM_MAX_MESSAGES_PER_SESSION:-}
+      PREMIUM_MONTHLY_VOICE_MINUTES: ${PREMIUM_MONTHLY_VOICE_MINUTES:-}
+      # Retention and email
+      TRANSCRIPT_RETENTION_DAYS: ${TRANSCRIPT_RETENTION_DAYS:-180}
+      TRANSCRIPT_RETENTION_MAX_DAYS: ${TRANSCRIPT_RETENTION_MAX_DAYS:-365}
+      SMTP_URL: ${SMTP_URL:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
     # Lets AI_TEXT_BASE_URL use http://host.docker.internal:<port> for a model server on the
     # Docker host itself. Models elsewhere on the LAN are reachable by IP/hostname with no changes.
     extra_hosts:
