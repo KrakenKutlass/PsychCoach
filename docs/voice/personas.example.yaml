@@ -1,0 +1,114 @@
+# Worked example: three voice personas for existing PsychCoach scenarios.
+# Validates against docs/voice/persona-schema.yaml. Design only; not loaded by the app yet.
+#
+# Voice ids marked EDIT are placeholders: ElevenLabs and Google ids must be chosen by auditioning
+# voices in your own account. Kokoro ids are real voice names from the Kokoro-82M VOICES.md
+# (checked 2026-12-03). Keys and base URLs never appear here; they come from environment variables.
+version: 1
+
+defaults:
+  locale: en-GB
+  llm:
+    provider: openai-compatible
+    model: radiance/qwen3.8-27b-mxfp4.rad
+    maxTokens: 220
+    temperature: 0.8
+    # UNVERIFIED for this model: check that your vLLM chat template honours this flag.
+    extraBody:
+      chat_template_kwargs: { enable_thinking: false }
+  turnTaking:
+    mode: hands-free
+    endOfTurnPatience: normal
+    allowBargeIn: true
+    minWordsToInterrupt: 2
+
+personas:
+  # Free tier: Kokoro primary keeps Basic at zero per-minute cost.
+  - id: leah-anxious-student
+    displayName: Leah (The Anxious Student)
+    accessTier: free
+    locale: en-GB
+    systemPrompt:
+      source: scenario
+      scenarioSlug: anxious-student
+    llm:
+      provider: openai-compatible
+      model: radiance/qwen3.8-27b-mxfp4.rad
+    voice:
+      ttsProvider: kokoro-fastapi
+      voiceId: bf_emma
+      speed: 0.95
+      style: soft, hesitant, slightly apologetic
+    fallbackVoice:
+      ttsProvider: kokoro-fastapi
+      voiceId: bf_isabella
+      speed: 0.95
+    stanceProsody:
+      uneasy: { speedFactor: 0.95, style: "quieter, more pauses" }
+      irritated: { speedFactor: 0.92, style: "small and withdrawn" }
+    turnTaking:
+      endOfTurnPatience: long   # Leah trails off; do not cut in on her pauses
+
+  # Premium: cloud voice with a British male voice, Kokoro fallback.
+  - id: tom-relationship-breakdown
+    displayName: Tom (The Relationship Breakdown)
+    accessTier: premium
+    locale: en-GB
+    systemPrompt:
+      source: scenario
+      scenarioSlug: relationship-breakdown
+    llm:
+      provider: openai-compatible
+      model: radiance/qwen3.8-27b-mxfp4.rad
+      maxTokens: 260   # Tom occasionally rambles
+    voice:
+      ttsProvider: elevenlabs
+      voiceId: EDIT-elevenlabs-voice-id-warm-british-male-30s
+      speed: 1.0
+      style: warm, conversational, tired
+      providerOptions:
+        model: eleven_flash_v2_5
+    fallbackVoice:
+      ttsProvider: kokoro-fastapi
+      voiceId: bm_george
+      speed: 1.0
+    stanceProsody:
+      irritated: { speedFactor: 1.05, style: "clipped, a little sharp" }
+      leaving: { speedFactor: 1.08, style: "flat and final" }
+
+  # Premium: UK-hosted voice option (Chirp 3 HD is GA in europe-west2), Kokoro fallback.
+  # Alex uses they/them; pick a voice that suits a 46-year-old operations manager rather than
+  # inferring gender from the name.
+  - id: alex-reluctant-client
+    displayName: Alex (The Reluctant Client)
+    accessTier: premium
+    locale: en-GB
+    systemPrompt:
+      source: scenario
+      scenarioSlug: reluctant-client
+    llm:
+      provider: openai-compatible
+      model: radiance/qwen3.8-27b-mxfp4.rad
+      maxTokens: 160   # brief, dry answers
+    voice:
+      ttsProvider: google-chirp3
+      voiceId: EDIT-en-GB-Chirp3-HD-voice-name
+      speed: 1.05
+      style: dry, guarded, matter-of-fact
+      providerOptions:
+        location: europe-west2
+    fallbackVoice:
+      ttsProvider: kokoro-fastapi
+      voiceId: "bm_fable(1)+bf_emma(1)"
+      speed: 1.05
+    stanceProsody:
+      uneasy: { speedFactor: 1.0, style: "curt" }
+      irritated: { speedFactor: 1.08, style: "sharp, impatient" }
+      leaving: { speedFactor: 1.1, style: "final, standing up to go" }
+    turnTaking:
+      endOfTurnPatience: normal
+      minWordsToInterrupt: 3
+    speechToSpeech:
+      provider: gemini-live
+      model: gemini-4-live
+      voiceId: EDIT-gemini-live-voice-name

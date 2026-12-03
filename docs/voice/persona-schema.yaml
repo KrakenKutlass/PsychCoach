@@ -1,0 +1,135 @@
+# Persona and voice profile schema (Phase 1 design).
+# JSON Schema (draft 2020-12) written in YAML. Validates docs/voice/personas.example.yaml.
+# A persona links a PsychCoach scenario to a voice. The system prompt is normally built per turn
+# from the scenario by apps/web/src/server/simulation/prompt.ts; an inline prompt is allowed only
+# for non-scenario chatbots such as a tutor.
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "https://psychcoach.local/schemas/voice-personas.yaml"
+title: PsychCoach voice personas
+type: object
+required: [version, personas]
+additionalProperties: false
+properties:
+  version:
+    const: 1
+  defaults:
+    description: Values applied to every persona unless it overrides them.
+    type: object
+    additionalProperties: false
+    properties:
+      llm: { $ref: "#/$defs/llm" }
+      locale: { $ref: "#/$defs/locale" }
+      turnTaking: { $ref: "#/$defs/turnTaking" }
+  personas:
+    type: array
+    minItems: 1
+    items: { $ref: "#/$defs/persona" }
+
+$defs:
+  locale:
+    type: string
+    description: BCP 47 tag, for example en-GB.
+    pattern: "^[a-z]{2,3}(-[A-Z]{2})?$"
+
+  persona:
+    type: object
+    required: [id, displayName, systemPrompt, llm, voice, fallbackVoice, locale, accessTier]
+    additionalProperties: false
+    properties:
+      id:
+        type: string
+        pattern: "^[a-z0-9][a-z0-9-]{1,62}$"
+      displayName:
+        type: string
+        maxLength: 80
+      accessTier:
+        enum: [free, premium]
+        description: Must match the scenario's accessTier; the server enforces entitlements.
+      locale: { $ref: "#/$defs/locale" }
+      systemPrompt:
+        oneOf:
+          - type: object
+            required: [source, scenarioSlug]
+            additionalProperties: false
+            properties:
+              source: { const: scenario }
+              scenarioSlug:
+                type: string
+                description: Slug of a file in prisma/seed-data/scenarios.
+          - type: object
+            required: [source, text]
+            additionalProperties: false
+            properties:
+              source: { const: inline }
+              text: { type: string, maxLength: 16000 }
+      llm: { $ref: "#/$defs/llm" }
+      voice: { $ref: "#/$defs/voice" }
+      fallbackVoice:
+        $ref: "#/$defs/voice"
+        description: Used when the primary TTS is unavailable. Should be on a different provider.
+      stanceProsody:
+        description: Optional small adjustments per rupture stance. Multiplies speed; replaces style.
+        type: object
+        additionalProperties: false
+        propertyNames: { enum: [settled, uneasy, irritated, leaving] }
+        patternProperties:
+          ".*":
+            type: object
+            additionalProperties: false
+            properties:
+              speedFactor: { type: number, minimum: 0.8, maximum: 1.2 }
+              style: { type: string, maxLength: 200 }
+      turnTaking: { $ref: "#/$defs/turnTaking" }
+      speechToSpeech:
+        description: Optional settings when the session runs on a SpeechToSpeechProvider.
+        type: object
+        additionalProperties: false
+        required: [provider, model, voiceId]
+        properties:
+          provider: { enum: [openai-realtime, openai-gpt-live, eleven-realtime, gemini-live] }
+          model: { type: string }
+          voiceId: { type: string }
+
+  llm:
+    type: object
+    required: [provider, model]
+    additionalProperties: false
+    properties:
+      provider:
+        enum: [openai-compatible, openai, anthropic, mock]
+        description: Same names as AI_TEXT_PROVIDER. Base URLs and keys come from environment variables only.
+      model: { type: string }
+      maxTokens: { type: integer, minimum: 16, maximum: 1024 }
+      temperature: { type: number, minimum: 0, maximum: 2 }
+      extraBody:
+        type: object
+        description: Non-secret provider extras, for example disabling reasoning output.
+
+  voice:
+    type: object
+    required: [ttsProvider, voiceId, speed]
+    additionalProperties: false
+    properties:
+      ttsProvider: { enum: [kokoro-fastapi, elevenlabs, google-chirp3, deepgram-aura, cartesia, speaches] }
+      voiceId:
+        type: string
+        description: Provider voice id. Kokoro accepts mixes such as "bf_emma(2)+bf_isabella(1)".
+      speed: { type: number, minimum: 0.5, maximum: 2.0 }
+      style:
+        type: string
+        maxLength: 200
+        description: Free text. Used where the provider supports style or instructions, ignored elsewhere.
+      providerOptions:
+        type: object
+        description: Passed unchanged to the adapter, for example ElevenLabs voice settings.
+
+  turnTaking:
+    type: object
+    additionalProperties: false
+    properties:
+      mode: { enum: [hands-free, push-to-talk] }
+      endOfTurnPatience:
+        enum: [short, normal, long]
+        description: Maps to Smart Turn and Flux thresholds. Long suits reflective silences.
+      allowBargeIn: { type: boolean }
+      minWordsToInterrupt: { type: integer, minimum: 1, maximum: 10 }

@@ -45,6 +45,8 @@ request shapes and model names with real keys before launch.
 
 1. **Android live voice** — not implemented (needs `react-native-webrtc` and a development build).
    Permission flow and availability check exist; text mode is complete.
+   A voice options appraisal and provider-neutral design is in `docs/voice-chat-options.md`
+   (Phase 1, awaiting a decision before any prototype).
 2. **Email delivery** — wire an SMTP/transactional email provider for password reset and add
    email verification.
 3. **Distributed rate limiting** — in-memory limiter is per-container; move to Redis before scaling.
