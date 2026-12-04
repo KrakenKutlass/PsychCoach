@@ -17,6 +17,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <Link href="/admin" className="hover:text-white">
               Users
             </Link>
+            <Link href="/admin/scenarios" className="hover:text-white">
+              Scenarios
+            </Link>
             <Link href="/admin/audit" className="hover:text-white">
               Audit log
             </Link>

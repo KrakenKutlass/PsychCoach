@@ -11,8 +11,8 @@ import {
 import { prisma } from "../db";
 import { HttpError, notFound } from "../http";
 import { logger } from "../logger";
-import { activeOverridePlan, getMonthlyUsage } from "../entitlements";
-import { env, planLimits } from "../env";
+import { activeOverridePlan, effectivePlanLimits, getMonthlyUsage } from "../entitlements";
+import { env } from "../env";
 import { cancelSubscriptionsForUser } from "../billing/stripe";
 
 const PAGE_SIZE = 25;
@@ -152,7 +152,7 @@ export async function getUserDetail(userId: string) {
     }),
   ]);
   const effective = describePlan(user, now);
-  const limits = planLimits()[effective.plan];
+  const limits = (await effectivePlanLimits())[effective.plan];
   const sub = user.subscription;
   return {
     ...toListItem(user, now),

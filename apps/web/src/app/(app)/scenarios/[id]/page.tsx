@@ -128,6 +128,7 @@ export default async function ScenarioDetailPage({ params }: { params: Promise<{
               scenarioId={s.id}
               locked={s.locked}
               voiceIncluded={ent.limits.monthlyVoiceMinutes > 0}
+              voiceEnabled={s.voiceEnabled}
             />
           </Card>
         </aside>

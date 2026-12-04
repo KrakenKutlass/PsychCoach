@@ -1,6 +1,7 @@
 # Admin panel
 
-A separate, LAN-only interface for managing users and their subscriptions. It runs as its own
+A separate, LAN-only interface for managing users, their subscriptions and how scenarios are
+offered. It runs as its own
 `admin` container in the same compose stack, built from the same image as the web app.
 
 ## How it is separated from the public app
@@ -59,6 +60,27 @@ Premium, suspended).
 - **Delete account:** type the user's email (or a guest's user id) to confirm. Cancels any Stripe
   subscription first, then deletes the account and all of its data. Cannot be undone.
 
+**Scenarios** (`/admin/scenarios`):
+
+- **Live voice chat by plan:** switch voice on or off for everyone on Trial (Free) or Member
+  (Premium). The monthly allowance from `FREE_MONTHLY_VOICE_MINUTES` and
+  `PREMIUM_MONTHLY_VOICE_MINUTES` still applies when switched on.
+- **Per scenario**, each setting is either "Default" (follow the scenario file) or a chosen value:
+
+  | Setting | Choices | Effect |
+  | --- | --- | --- |
+  | Availability | Trial (Free plan) or Member (Premium) | Which plan can start it |
+  | Visible to students | Visible or Hidden | Hidden scenarios leave the library; sessions in progress can finish and old reports stay readable |
+  | Live voice chat | On or Off | Voice is offered only when this and the plan both allow it |
+  | Guided practice | On or Off | The opt-in word-only indicator (default: beginner scenarios) |
+  | Walk-outs | Off, Easy-going, Moderate or Short-fused | How readily the client storms out |
+  | Feedback report | On or Off | Off records the report as skipped and tells the student |
+
+Settings live in their own table (`ScenarioSettings`), so re-seeding the scenario files on deploy
+never overwrites them. They apply immediately, including to sessions in progress. A scenario the
+seed withheld for missing professional review cannot be made visible from the panel. New scenarios
+are still added as JSON files in `prisma/seed-data/scenarios/` and appear after the next deploy.
+
 **Audit log** (`/admin/audit`): every admin sign-in, failed sign-in and change, newest first, with
 before and after values and the note. Entries are append-only and keep ids and plan values only:
 no passwords, no conversation content, and no email or name for deleted users.
@@ -67,5 +89,8 @@ no passwords, no conversation content, and no email or name for deleted users.
 
 - `User.suspendedAt`, `User.suspendedReason`
 - `PlanOverride` (one per user): plan, optional expiry, note
+- `ScenarioSettings` (one per scenario): nullable overrides; null means the file's default
+- `AppSetting`: key-value runtime settings, currently `voice.free` and `voice.premium`
+- `SessionAssessment.status = SKIPPED` when feedback was off for the scenario
 - `AdminAuditEntry`: action, target user id (no foreign key, so entries survive deletion),
   before and after details, note

@@ -12,7 +12,7 @@ import { prisma } from "../db";
 import { logger } from "../logger";
 import { getAssessorProvider } from "../ai/config";
 import type { TextProvider } from "../ai/providers";
-import { getScenarioVersionConfig } from "../scenarios";
+import { getScenarioRuntime, getScenarioVersionConfig } from "../scenarios";
 import { parseState } from "../simulation/state";
 import { mockAssess } from "./mock-assessor";
 import { llmAssess } from "./llm-assessor";
@@ -26,10 +26,20 @@ const STALE_RUNNING_MS = 5 * 60_000;
  * this idempotent: repeated calls never create duplicate jobs.
  */
 export async function ensureAssessmentJob(sessionId: string) {
+  const existing = await prisma.sessionAssessment.findUnique({ where: { sessionId } });
+  if (existing) return existing;
+  // Feedback can be switched off per scenario in the admin panel; record that as SKIPPED so the
+  // report explains it rather than waiting for a report that will never come.
+  const session = await prisma.session.findUniqueOrThrow({
+    where: { id: sessionId },
+    select: { scenarioId: true, scenarioVersion: true },
+  });
+  const { settings } = await getScenarioRuntime(session.scenarioId, session.scenarioVersion);
+  const status = settings.feedbackEnabled ? "PENDING" : "SKIPPED";
   try {
     return await prisma.sessionAssessment.upsert({
       where: { sessionId },
-      create: { sessionId, assessmentVersion: ASSESSMENT_SCHEMA_VERSION, status: "PENDING" },
+      create: { sessionId, assessmentVersion: ASSESSMENT_SCHEMA_VERSION, status },
       update: {},
     });
   } catch (err) {

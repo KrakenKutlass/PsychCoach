@@ -24,12 +24,13 @@ function describe(value: unknown): string {
 }
 
 function Change({ details }: { details: unknown }) {
-  const d = (details ?? {}) as { before?: unknown; after?: unknown };
+  const d = (details ?? {}) as { before?: unknown; after?: unknown; scenario?: unknown };
   const before = describe(d.before);
   const after = describe(d.after);
   if (!before && !after) return null;
   return (
     <p className="text-xs text-ink-500">
+      {typeof d.scenario === "string" && <span className="font-medium">{d.scenario}: </span>}
       {before && <span>{before}</span>}
       {before && after && <span aria-label="changed to"> → </span>}
       {after && <span>{after}</span>}

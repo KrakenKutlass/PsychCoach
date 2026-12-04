@@ -99,6 +99,10 @@ export default function Report() {
           <Loading label="Preparing feedback" />
           <Text style={[t.body, { textAlign: "center" }]}>Preparing your reflective feedback…</Text>
         </Card>
+      ) : a.status === "SKIPPED" ? (
+        <Card>
+          <Notice>Feedback is switched off for this scenario, so there is no report.</Notice>
+        </Card>
       ) : a.status === "FAILED" || !r ? (
         <Card>
           <Notice tone="warning">{a.error ?? "Feedback couldn't be generated."}</Notice>

@@ -16,7 +16,7 @@ import { HttpError, notFound } from "../http";
 import { getSimulatorProvider, simulatorInfo } from "../ai/config";
 import type { TextProvider } from "../ai/providers";
 import { assertScenarioAccess, assertSessionAllowance, getEntitlements } from "../entitlements";
-import { getPublishedScenario, getScenarioVersionConfig } from "../scenarios";
+import { getPublishedScenario, getScenarioRuntime } from "../scenarios";
 import { initialState, parseState, type SimulationState } from "../simulation/state";
 import { generateClientTurn } from "../simulation/simulator";
 import { ensureAssessmentJob } from "../assessment/service";
@@ -50,6 +50,13 @@ export async function createSession(
   const scenario = await getPublishedScenario(input.scenarioId);
   const ent = await getEntitlements(userId);
   assertScenarioAccess(ent, scenario.config.accessTier);
+  if (input.interactionMode === "VOICE" && !scenario.settings.voiceEnabled) {
+    throw new HttpError(
+      409,
+      "voice_not_available",
+      "Voice practice is switched off for this scenario. Text mode is available.",
+    );
+  }
   if (input.interactionMode === "VOICE" && ent.limits.monthlyVoiceMinutes === 0) {
     throw new HttpError(
       402,
@@ -59,7 +66,7 @@ export async function createSession(
   }
   await assertSessionAllowance(userId, ent);
 
-  const config = await getScenarioVersionConfig(scenario.row.id, scenario.row.version);
+  const { config } = await getScenarioRuntime(scenario.row.id, scenario.row.version);
   const sim = simulatorInfo();
   const session = await prisma.$transaction(async (tx) => {
     const created = await tx.session.create({
@@ -149,7 +156,7 @@ export async function getSessionDetail(
     },
   });
   if (!s) throw notFound("Session");
-  const config = await getScenarioVersionConfig(s.scenarioId, s.scenarioVersion);
+  const { config, settings } = await getScenarioRuntime(s.scenarioId, s.scenarioVersion);
   const ent = await getEntitlements(userId);
   const state = parseState(s.simulationState, config);
   const studentMessagesUsed = s.messages.filter((m) => m.speaker === "STUDENT").length;
@@ -180,8 +187,8 @@ export async function getSessionDetail(
     },
     simulator: sim,
     limits: { maxStudentMessages: ent.limits.maxStudentMessagesPerSession, studentMessagesUsed },
-    guidedAvailable: guidedAvailable(config),
-    clientSignal: clientSignalFor(config, state),
+    guidedAvailable: settings.guidedEnabled,
+    clientSignal: clientSignalFor(settings.guidedEnabled, config, state),
     debrief: isDone
       ? {
           hiddenBackground: config.hiddenBackground,
@@ -228,7 +235,7 @@ export async function sendMessage(
     });
     if (reply) {
       const used = await prisma.sessionMessage.count({ where: { sessionId, speaker: "STUDENT" } });
-      const cfg = await getScenarioVersionConfig(session.scenarioId, session.scenarioVersion);
+      const rt = await getScenarioRuntime(session.scenarioId, session.scenarioVersion);
       const ended = session.endReason === "CLIENT_LEFT";
       return {
         studentMessage: toMessageDTO(existing),
@@ -236,7 +243,11 @@ export async function sendMessage(
         limits: { maxStudentMessages: max, studentMessagesUsed: used },
         sessionEnded: ended,
         endReason: session.endReason ?? null,
-        clientSignal: clientSignalFor(cfg, parseState(session.simulationState, cfg)),
+        clientSignal: clientSignalFor(
+          rt.settings.guidedEnabled,
+          rt.config,
+          parseState(session.simulationState, rt.config),
+        ),
       };
     }
   }
@@ -256,7 +267,10 @@ export async function sendMessage(
     );
   }
 
-  const config = await getScenarioVersionConfig(session.scenarioId, session.scenarioVersion);
+  const { config, settings } = await getScenarioRuntime(
+    session.scenarioId,
+    session.scenarioVersion,
+  );
   const state = parseState(session.simulationState, config);
   const provider =
     opts.provider !== undefined
@@ -361,7 +375,7 @@ export async function sendMessage(
       limits: { maxStudentMessages: max, studentMessagesUsed: studentCount + 1 },
       sessionEnded: clientLeft,
       endReason: clientLeft ? "CLIENT_LEFT" : null,
-      clientSignal: clientSignalFor(config, result.state),
+      clientSignal: clientSignalFor(settings.guidedEnabled, config, result.state),
     };
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
@@ -459,15 +473,15 @@ export async function deleteAllSessions(userId: string) {
   return res.count;
 }
 
-/** The opt-in guided practice indicator is offered on beginner scenarios only. */
-export function guidedAvailable(config: ScenarioConfig): boolean {
-  return config.difficulty === "beginner";
-}
-
+/**
+ * The opt-in guided practice indicator. Offered on beginner scenarios by default; the admin panel
+ * can switch it on or off per scenario (see EffectiveScenarioSettings.guidedEnabled).
+ */
 export function clientSignalFor(
+  guidedEnabled: boolean,
   config: ScenarioConfig,
   state: SimulationState,
 ): ClientSignal | null {
-  if (!guidedAvailable(config)) return null;
+  if (!guidedEnabled) return null;
   return { stance: state.stance, words: signalWords(state.stance, state.emotion.trust) };
 }

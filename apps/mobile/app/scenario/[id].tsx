@@ -41,6 +41,7 @@ export default function ScenarioDetail() {
   const { s, usage } = q.data;
   const p = s.clientProfile;
   const voiceIncluded = usage.limits.monthlyVoiceMinutes > 0;
+  const voiceAllowed = voiceIncluded && s.voiceEnabled;
 
   async function start() {
     setStarting(true);
@@ -122,9 +123,15 @@ export default function ScenarioDetail() {
               style={{ flex: 1 }}
             />
             <Button
-              title={voiceIncluded ? "Voice" : "Voice (Premium)"}
+              title={
+                !s.voiceEnabled
+                  ? "Voice (not available)"
+                  : voiceIncluded
+                    ? "Voice"
+                    : "Voice (Premium)"
+              }
               variant={mode === "VOICE" ? "accent" : "secondary"}
-              disabled={!voiceIncluded}
+              disabled={!voiceAllowed}
               onPress={() => setMode("VOICE")}
               style={{ flex: 1 }}
             />

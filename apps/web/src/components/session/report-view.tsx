@@ -241,6 +241,16 @@ export function ReportView({
       </Card>
     );
 
+  if (data.status === "SKIPPED")
+    return (
+      <Card>
+        <Notice title="Feedback is switched off for this scenario">
+          This scenario is set up for practice without a feedback report. Your transcript is below
+          if you would like to reflect on it yourself.
+        </Notice>
+      </Card>
+    );
+
   if (data.status === "FAILED" || !data.report)
     return (
       <Card className="space-y-4">

@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import { Check } from "lucide-react";
 import { PLAN_MARKETING } from "@psycoach/shared";
 import { Badge, Card, LinkButton, Notice } from "@/components/ui";
-import { isStripeConfigured, planLimits } from "@/server/env";
+import { isStripeConfigured } from "@/server/env";
+import { effectivePlanLimits } from "@/server/entitlements";
 
 export const metadata: Metadata = { title: "Pricing" };
 export const dynamic = "force-dynamic";
 
-export default function PricingPage() {
-  const limits = planLimits();
+export default async function PricingPage() {
+  const limits = await effectivePlanLimits();
   const billing = isStripeConfigured();
   const premiumPrice = process.env.PREMIUM_PRICE_DISPLAY;
   const plans = [

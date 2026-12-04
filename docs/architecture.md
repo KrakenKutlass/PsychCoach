@@ -41,6 +41,8 @@ into a separate service later without rewriting.
 | `UsageRecord` | sessions, AI tokens, voice seconds, assessments — counts only, never content |
 | `WebhookEvent` | processed Stripe event ids (idempotency) |
 | `PlanOverride` | admin-set plan with optional expiry; wins over Stripe and the complimentary list |
+| `ScenarioSettings` | admin overrides per scenario (tier, visible, voice, guided, walk-outs, feedback); never touched by the seed |
+| `AppSetting` | runtime key-value settings from the admin panel (plan-wide voice switches) |
 | `AdminAuditEntry` | append-only admin action log (ids and plan values only, no FK so it survives deletion) |
 
 Plan resolution order (`getEntitlements`): unexpired `PlanOverride`, then

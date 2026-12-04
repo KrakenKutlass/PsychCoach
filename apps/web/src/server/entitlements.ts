@@ -30,6 +30,26 @@ export function activeOverridePlan(
   return override.plan === "premium" ? "premium" : "free";
 }
 
+/** AppSetting key for the plan-wide voice switch set in the admin panel. */
+export const planVoiceKey = (plan: PlanId) => `voice.${plan}`;
+
+/** Plan-wide voice switches from the admin panel. Default: on (the allowance still applies). */
+export async function getPlanVoiceSwitches(): Promise<Record<PlanId, boolean>> {
+  const rows = await prisma.appSetting.findMany({
+    where: { key: { in: [planVoiceKey("free"), planVoiceKey("premium")] } },
+  });
+  const get = (plan: PlanId) => rows.find((r) => r.key === planVoiceKey(plan))?.value !== false;
+  return { free: get("free"), premium: get("premium") };
+}
+
+/** Plan limits from the environment, with the admin panel's plan-wide voice switch applied. */
+export async function effectivePlanLimits(): Promise<Record<PlanId, PlanLimits>> {
+  const [base, voice] = [planLimits(), await getPlanVoiceSwitches()];
+  const apply = (plan: PlanId): PlanLimits =>
+    voice[plan] ? base[plan] : { ...base[plan], monthlyVoiceMinutes: 0 };
+  return { free: apply("free"), premium: apply("premium") };
+}
+
 const PAID_STATUSES = new Set(["active", "trialing", "past_due"]);
 
 /**
@@ -69,7 +89,7 @@ export async function getEntitlements(userId: string, now = new Date()): Promise
   }
   // An admin override wins over Stripe and the complimentary list (see PlanOverride).
   const plan = activeOverridePlan(user?.planOverride, now) ?? resolvePlan(sub, now);
-  return { plan, limits: planLimits()[plan] };
+  return { plan, limits: (await effectivePlanLimits())[plan] };
 }
 
 export async function getMonthlyUsage(userId: string, now = new Date()) {

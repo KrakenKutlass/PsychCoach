@@ -12,10 +12,14 @@ export function StartSessionPanel({
   scenarioId,
   locked,
   voiceIncluded,
+  voiceEnabled = true,
 }: {
   scenarioId: string;
   locked: boolean;
+  /** The user's plan includes voice minutes. */
   voiceIncluded: boolean;
+  /** Voice is switched on for this scenario (admin setting). */
+  voiceEnabled?: boolean;
 }) {
   const router = useRouter();
   const [ack, setAck] = useState(false);
@@ -68,8 +72,12 @@ export function StartSessionPanel({
                 id: "VOICE",
                 label: "Voice",
                 icon: Mic,
-                disabled: !voiceIncluded,
-                hint: voiceIncluded ? "Uses your microphone" : "Premium",
+                disabled: !voiceIncluded || !voiceEnabled,
+                hint: !voiceEnabled
+                  ? "Not available for this scenario"
+                  : voiceIncluded
+                    ? "Uses your microphone"
+                    : "Premium",
               },
             ] as const
           ).map((o) => (

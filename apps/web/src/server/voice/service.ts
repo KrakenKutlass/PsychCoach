@@ -3,7 +3,7 @@ import { prisma } from "../db";
 import { getEntitlements, getMonthlyUsage } from "../entitlements";
 import { notFound } from "../http";
 import { logger } from "../logger";
-import { getScenarioVersionConfig } from "../scenarios";
+import { getScenarioRuntime } from "../scenarios";
 import { parseState } from "../simulation/state";
 import { VOICE_DISCLOSURE, getVoiceProvider, type VoiceProvider } from "./provider";
 
@@ -17,6 +17,17 @@ export async function createVoiceSession(
   if (session.status !== "ACTIVE")
     return { available: false, reason: "session_not_active", message: "This session has ended." };
 
+  const { config, settings } = await getScenarioRuntime(
+    session.scenarioId,
+    session.scenarioVersion,
+  );
+  if (!settings.voiceEnabled) {
+    return {
+      available: false,
+      reason: "scenario_disabled",
+      message: "Live voice is switched off for this scenario. Text mode is fully available.",
+    };
+  }
   const provider = providerOverride !== undefined ? providerOverride : getVoiceProvider();
   if (!provider) {
     return {
@@ -36,7 +47,6 @@ export async function createVoiceSession(
       message: "You've used your voice allowance for this month. Text mode is still available.",
     };
   }
-  const config = await getScenarioVersionConfig(session.scenarioId, session.scenarioVersion);
   try {
     const cred = await provider.createEphemeralSession({
       config,

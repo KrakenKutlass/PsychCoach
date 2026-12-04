@@ -62,7 +62,8 @@ addresses whose owners have registered (or will straight away).
 ### Admin panel (LAN only)
 
 The stack includes an `admin` container for managing users and subscriptions (plan overrides,
-suspension, temporary passwords, deletion and an audit log). Set `ADMIN_USERNAME` and
+suspension, temporary passwords, deletion and an audit log) and scenarios (Trial or Member,
+visibility, live voice, guided practice, walk-outs and feedback, plus plan-wide voice switches). Set `ADMIN_USERNAME` and
 `ADMIN_PASSWORD` (12+ characters) before deploying; there is no default login and the admin
 container will not start without them. Open `http://<server-lan-ip>:3001`. Bind it to your LAN
 address with `ADMIN_BIND_ADDRESS` and never forward that port to the internet. See

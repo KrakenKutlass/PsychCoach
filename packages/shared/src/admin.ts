@@ -39,6 +39,36 @@ export const AdminDeleteUserRequest = z.object({
   note,
 });
 
+/** null = reset that setting to the scenario file's default. Omitted = leave unchanged. */
+export const AdminScenarioSettingsRequest = z.object({
+  accessTier: z.enum(["free", "premium"]).nullable().optional(),
+  visible: z.boolean().nullable().optional(),
+  voiceEnabled: z.boolean().nullable().optional(),
+  guidedEnabled: z.boolean().nullable().optional(),
+  ruptureTolerance: z.enum(["off", "high", "medium", "low"]).nullable().optional(),
+  feedbackEnabled: z.boolean().nullable().optional(),
+  note,
+});
+
+export const AdminPlanVoiceRequest = z.object({
+  free: z.boolean(),
+  premium: z.boolean(),
+  note,
+});
+
+/** Admin wording for scenario access tiers. */
+export const ACCESS_TIER_LABELS = {
+  free: "Trial (Free plan)",
+  premium: "Member (Premium)",
+} as const;
+
+export const RUPTURE_TOLERANCE_LABELS = {
+  off: "Off (never walks out)",
+  high: "Easy-going",
+  medium: "Moderate",
+  low: "Short-fused",
+} as const;
+
 export const ADMIN_USER_FILTERS = ["all", "registered", "guests", "premium", "suspended"] as const;
 export type AdminUserFilter = (typeof ADMIN_USER_FILTERS)[number];
 
@@ -63,4 +93,6 @@ export const ADMIN_ACTION_LABELS: Record<string, string> = {
   "user.reactivated": "User reactivated",
   "user.password_set": "Temporary password set",
   "user.deleted": "User deleted",
+  "scenario.settings_updated": "Scenario settings changed",
+  "plan.voice_updated": "Plan voice settings changed",
 };

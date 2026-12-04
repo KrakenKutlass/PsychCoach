@@ -129,6 +129,8 @@ export const ScenarioDetailDTOSchema = ScenarioSummaryDTOSchema.extend({
   }),
   focusDimensions: z.array(z.enum(ASSESSMENT_DIMENSION_KEYS)),
   contentNotes: z.array(z.string()),
+  /** Whether live voice is switched on for this scenario (the plan must also include voice). */
+  voiceEnabled: z.boolean(),
 });
 export type ScenarioDetailDTO = z.infer<typeof ScenarioDetailDTOSchema>;
 
@@ -144,7 +146,14 @@ export const MessageDTOSchema = z.object({
 });
 export type MessageDTO = z.infer<typeof MessageDTOSchema>;
 
-export const AssessmentStatusSchema = z.enum(["PENDING", "RUNNING", "COMPLETED", "FAILED"]);
+/** SKIPPED: feedback was turned off for the scenario when the session ended. */
+export const AssessmentStatusSchema = z.enum([
+  "PENDING",
+  "RUNNING",
+  "COMPLETED",
+  "FAILED",
+  "SKIPPED",
+]);
 export type AssessmentStatus = z.infer<typeof AssessmentStatusSchema>;
 
 export const SessionSummaryDTOSchema = z.object({
@@ -310,7 +319,13 @@ export const VoiceSessionResponseSchema = z.discriminatedUnion("available", [
   }),
   z.object({
     available: z.literal(false),
-    reason: z.enum(["not_configured", "plan_limit", "session_not_active", "provider_error"]),
+    reason: z.enum([
+      "not_configured",
+      "plan_limit",
+      "session_not_active",
+      "provider_error",
+      "scenario_disabled",
+    ]),
     message: z.string(),
   }),
 ]);

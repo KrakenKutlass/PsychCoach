@@ -131,6 +131,7 @@ model Scenario {
   updatedAt      DateTime          @updatedAt
   versions       ScenarioVersion[]
   sessions       Session[]
+  settings       ScenarioSettings?
 
   @@index([published, difficulty])
   @@map("scenarios")
@@ -221,6 +222,8 @@ enum AssessmentStatus {
   RUNNING
   COMPLETED
   FAILED
+  /// Feedback was turned off for the scenario in the admin panel when the session ended.
+  SKIPPED
 }
 
 /// One assessment per session (unique sessionId prevents duplicate assessment jobs).
@@ -258,6 +261,34 @@ model Subscription {
   updatedAt              DateTime  @updatedAt
 
   @@map("subscriptions")
+}
+
+/// Admin panel settings for a scenario. Kept apart from Scenario so re-seeding the JSON files on
+/// deploy never overwrites them. Null fields mean "use the scenario file's default".
+model ScenarioSettings {
+  scenarioId       String   @id
+  scenario         Scenario @relation(fields: [scenarioId], references: [id], onDelete: Cascade)
+  /// "free" (Trial) | "premium" (Member)
+  accessTier       String?
+  /// Can only hide a scenario; it never publishes one the seed withheld for safety review.
+  visible          Boolean?
+  voiceEnabled     Boolean?
+  guidedEnabled    Boolean?
+  /// "off" | "high" | "medium" | "low"
+  ruptureTolerance String?
+  feedbackEnabled  Boolean?
+  updatedAt        DateTime @updatedAt
+
+  @@map("scenario_settings")
+}
+
+/// Runtime settings changed from the admin panel, e.g. "voice.free" -> false.
+model AppSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+
+  @@map("app_settings")
 }
 
 /// Plan set by an admin in the admin panel. Takes priority over Stripe and the complimentary list

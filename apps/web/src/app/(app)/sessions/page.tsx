@@ -15,6 +15,7 @@ const FEEDBACK_LABEL = {
   RUNNING: "Preparing",
   COMPLETED: "Ready",
   FAILED: "Needs retry",
+  SKIPPED: "Off for this scenario",
 } as const;
 
 export default async function SessionsPage() {
