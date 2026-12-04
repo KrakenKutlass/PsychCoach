@@ -22,6 +22,8 @@ compliance statement. A disclaimer does not make the product compliant with anyt
 | Rate limiting | Auth, session creation, AI messages, assessments, voice, billing, account actions. |
 | Secrets | Server-side env only; nothing secret in `NEXT_PUBLIC_*` or the Android bundle; `.env` git-ignored; logger redacts sensitive keys and never logs message content. |
 | Security headers | `X-Frame-Options: DENY`, `nosniff`, referrer policy, `Permissions-Policy` (microphone self only), COOP. |
+| Admin panel | Separate LAN-only container (`APP_MODE=admin`); the public app returns 404 for it. One preset login with no default, constant-time check, rate-limited sign-in, 8-hour `HttpOnly` `SameSite=Strict` cookie and same-origin checks. Admins cannot read transcripts. Every action is written to an append-only audit log holding ids and plan values only. See `docs/admin.md`. |
+| Account suspension | Admin-only. Signs the user out everywhere, blocks sign-in and refuses API calls (`403 account_suspended`) until reactivated. |
 | Password security | Better Auth (scrypt), min length 10, password-reset tokens expire in 30 min and revoke other sessions. |
 
 ## Retention policy (configurable)

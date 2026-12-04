@@ -59,6 +59,15 @@ plan is resolved, so it applies to existing and new accounts immediately. Remove
 Stripe subscriptions are never changed. There is no email verification yet, so only list
 addresses whose owners have registered (or will straight away).
 
+### Admin panel (LAN only)
+
+The stack includes an `admin` container for managing users and subscriptions (plan overrides,
+suspension, temporary passwords, deletion and an audit log). Set `ADMIN_USERNAME` and
+`ADMIN_PASSWORD` (12+ characters) before deploying; there is no default login and the admin
+container will not start without them. Open `http://<server-lan-ip>:3001`. Bind it to your LAN
+address with `ADMIN_BIND_ADDRESS` and never forward that port to the internet. See
+[docs/admin.md](docs/admin.md).
+
 ## Local development (without Docker)
 
 Requires Node 22+, pnpm 10 and PostgreSQL 16.
@@ -180,6 +189,7 @@ web-app manifest icons (192/512 + maskable), and the Android launcher, adaptive 
 ## Documentation
 
 - [docs/architecture.md](docs/architecture.md) — modules, simulation engine, assessment engine, data model, API
+- [docs/admin.md](docs/admin.md): the LAN-only admin panel: setup, security and what it can do
 - [docs/android.md](docs/android.md) — Android build, signing and status
 - [docs/safety-privacy.md](docs/safety-privacy.md) — safeguards, retention, and **open questions for professional review**
 - [docs/status.md](docs/status.md) — what is implemented, mocked, or still needs credentials

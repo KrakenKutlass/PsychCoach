@@ -13,6 +13,7 @@ export const RATE_LIMITS = {
   voice: { limit: 10, windowMs: 10 * 60_000 },
   billing: { limit: 10, windowMs: 10 * 60_000 },
   account: { limit: 20, windowMs: 10 * 60_000 },
+  adminLogin: { limit: 5, windowMs: 15 * 60_000 },
 } as const;
 
 export type RateLimitBucket = keyof typeof RATE_LIMITS;

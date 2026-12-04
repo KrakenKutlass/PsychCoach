@@ -20,17 +20,28 @@ export interface Entitlements {
   limits: PlanLimits;
 }
 
+/** An admin override applies while it has no expiry or the expiry is still in the future. */
+export function activeOverridePlan(
+  override: { plan: string; expiresAt: Date | null } | null | undefined,
+  now = new Date(),
+): PlanId | null {
+  if (!override) return null;
+  if (override.expiresAt && override.expiresAt.getTime() <= now.getTime()) return null;
+  return override.plan === "premium" ? "premium" : "free";
+}
+
 const PAID_STATUSES = new Set(["active", "trialing", "past_due"]);
 
 /**
  * Resolves the user's plan server-side from their Subscription record, applying
  * COMPLIMENTARY_PREMIUM_EMAILS on every check so operator grants (and revocations) take effect
  * immediately, without waiting for a deploy step. Paid subscriptions are never modified.
+ * An unexpired admin PlanOverride takes priority over everything else.
  */
 export async function getEntitlements(userId: string, now = new Date()): Promise<Entitlements> {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { email: true, isAnonymous: true, subscription: true },
+    select: { email: true, isAnonymous: true, subscription: true, planOverride: true },
   });
   let sub = user?.subscription ?? null;
   const listed =
@@ -56,7 +67,8 @@ export async function getEntitlements(userId: string, now = new Date()): Promise
       data: { plan: "free", status: "inactive" },
     });
   }
-  const plan = resolvePlan(sub, now);
+  // An admin override wins over Stripe and the complimentary list (see PlanOverride).
+  const plan = activeOverridePlan(user?.planOverride, now) ?? resolvePlan(sub, now);
   return { plan, limits: planLimits()[plan] };
 }
 

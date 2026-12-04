@@ -25,6 +25,17 @@ export function selfOrigin(request?: Request): string | null {
   return `${proto}://${host.split(",")[0]!.trim()}`;
 }
 
+export const SUSPENDED_MESSAGE =
+  "This account has been suspended. Please contact the PsychCoach team if you think this is a mistake.";
+
+async function isEmailSuspended(email: string): Promise<boolean> {
+  const user = await prisma.user.findUnique({
+    where: { email: email.trim().toLowerCase() },
+    select: { suspendedAt: true },
+  });
+  return !!user?.suspendedAt;
+}
+
 /** Read per request so the flag can be changed without rebuilding. On unless "false". */
 export function guestAccessEnabled() {
   return process.env.GUEST_ACCESS_ENABLED?.trim().toLowerCase() !== "false";
@@ -49,6 +60,8 @@ function createAuth() {
       fields: { name: "displayName" },
       additionalFields: {
         over18Confirmed: { type: "boolean", required: true, defaultValue: false, input: true },
+        // Set only by the admin panel; exposed on the session so every request can refuse it.
+        suspendedAt: { type: "date", required: false, input: false },
       },
       deleteUser: {
         enabled: true,
@@ -104,6 +117,12 @@ function createAuth() {
             throw new APIError("BAD_REQUEST", {
               message: "PsychCoach is for adults. Please confirm you are 18 or over.",
             });
+          }
+        }
+        if (ctx.path === "/sign-in/email") {
+          const email = (ctx.body as { email?: unknown } | undefined)?.email;
+          if (typeof email === "string" && (await isEmailSuspended(email))) {
+            throw new APIError("FORBIDDEN", { message: SUSPENDED_MESSAGE });
           }
         }
         if (ctx.path === "/sign-up/email") {

@@ -40,6 +40,12 @@ into a separate service later without rewriting.
 | `Subscription` | one per user; provider customer/subscription ids, plan, status, period end |
 | `UsageRecord` | sessions, AI tokens, voice seconds, assessments — counts only, never content |
 | `WebhookEvent` | processed Stripe event ids (idempotency) |
+| `PlanOverride` | admin-set plan with optional expiry; wins over Stripe and the complimentary list |
+| `AdminAuditEntry` | append-only admin action log (ids and plan values only, no FK so it survives deletion) |
+
+Plan resolution order (`getEntitlements`): unexpired `PlanOverride`, then
+`COMPLIMENTARY_PREMIUM_EMAILS` (unless paying through Stripe), then the `Subscription` record.
+The admin panel (`server/admin`, `app/admin`, `app/api/admin`) is described in `docs/admin.md`.
 
 All user-owned rows cascade on user deletion (account deletion removes everything). Deleting a
 session sets `UsageRecord.sessionId` to null so allowances stay accurate.

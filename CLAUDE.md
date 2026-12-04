@@ -12,6 +12,8 @@ requirements, not suggestions.
 - `packages/ui` — design tokens (mirrored as CSS variables in `apps/web/src/app/globals.css`).
 - `apps/web/src/server` — all business logic (framework-agnostic modules called by route handlers):
   `sessions/`, `simulation/`, `assessment/`, `ai/`, `voice/`, `billing/`, `entitlements.ts`.
+- `apps/web/src/server/admin`, `app/admin`, `app/api/admin` — LAN-only admin panel, served only
+  when `APP_MODE=admin` (see `docs/admin.md`). Every admin change must write an `AdminAuditEntry`.
 - `apps/web/src/app/api` — thin route handlers: auth → rate limit → validate → service → validate output.
 - `apps/mobile` — Expo Router app; `src/lib/api.ts` is the typed bearer-token client.
 - `prisma/` — schema, migrations, `seed.ts`, scenario JSON in `seed-data/scenarios/`.

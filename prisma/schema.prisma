@@ -23,6 +23,9 @@ model User {
   over18Confirmed Boolean   @default(false)
   /// Guest account created via "Continue as guest" (Better Auth anonymous plugin).
   isAnonymous     Boolean   @default(false)
+  /// Set by an admin. Suspended users cannot sign in and their API calls are refused.
+  suspendedAt     DateTime?
+  suspendedReason String?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
@@ -31,6 +34,7 @@ model User {
   profile       UserProfile?
   sessions      Session[]
   subscription  Subscription?
+  planOverride  PlanOverride?
   usageRecords  UsageRecord[]
 
   @@index([isAnonymous, updatedAt])
@@ -254,6 +258,38 @@ model Subscription {
   updatedAt              DateTime  @updatedAt
 
   @@map("subscriptions")
+}
+
+/// Plan set by an admin in the admin panel. Takes priority over Stripe and the complimentary list
+/// until it expires or is removed, so a later webhook cannot silently undo it.
+model PlanOverride {
+  userId    String    @id
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// "free" | "premium"
+  plan      String
+  /// Null = no expiry.
+  expiresAt DateTime?
+  note      String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@map("plan_overrides")
+}
+
+/// Append-only record of admin actions. Not linked by foreign key so entries survive user deletion.
+/// Holds ids and plan/status values only: no passwords and no conversation content.
+model AdminAuditEntry {
+  id           String   @id @default(cuid())
+  action       String
+  targetUserId String?
+  /// Before/after values, e.g. { "before": { "plan": "free" }, "after": { "plan": "premium" } }.
+  details      Json     @default("{}")
+  note         String?
+  createdAt    DateTime @default(now())
+
+  @@index([targetUserId, createdAt])
+  @@index([createdAt])
+  @@map("admin_audit_log")
 }
 
 enum UsageType {

@@ -6,3 +6,4 @@ export * from "./plans";
 export * from "./api";
 export * from "./learn";
 export * from "./cues";
+export * from "./admin";

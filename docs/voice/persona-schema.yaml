@@ -110,7 +110,8 @@ $defs:
     required: [ttsProvider, voiceId, speed]
     additionalProperties: false
     properties:
-      ttsProvider: { enum: [kokoro-fastapi, elevenlabs, google-chirp3, deepgram-aura, cartesia, speaches] }
+      ttsProvider:
+        { enum: [kokoro-fastapi, elevenlabs, google-chirp3, deepgram-aura, cartesia, speaches] }
       voiceId:
         type: string
         description: Provider voice id. Kokoro accepts mixes such as "bf_emma(2)+bf_isabella(1)".

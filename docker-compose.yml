@@ -1,5 +1,6 @@
 # PsychCoach local / production-like stack:  docker compose up --build
 # Web app: http://localhost:3000   (health: http://localhost:3000/api/health)
+# Admin panel (LAN only): http://<server-lan-ip>:3001  (needs ADMIN_USERNAME and ADMIN_PASSWORD)
 name: psycoach
 
 services:
@@ -44,7 +45,7 @@ services:
     # Every setting is passed through explicitly, so it works whether values come from a .env file
     # next to this compose file, shell variables, or a stack manager (Dockhand, Portainer...) that
     # only uses its variables for ${VAR} interpolation. Unset values stay empty (= feature off).
-    environment:
+    environment: &app-env
       NODE_ENV: production
       APP_URL: ${APP_URL:-http://localhost:3000}
       DATABASE_URL: postgresql://${POSTGRES_USER:-psycoach}:${POSTGRES_PASSWORD:-change-me}@db:5432/${POSTGRES_DB:-psycoach}
@@ -96,6 +97,30 @@ services:
     # Docker host itself. Models elsewhere on the LAN are reachable by IP/hostname with no changes.
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  # Admin panel: the same image started with APP_MODE=admin, which serves only /admin and refuses
+  # everything else. The public web container returns 404 for /admin. Never expose this port to
+  # the internet: bind it to the server's LAN address and do not forward it on your router.
+  admin:
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+      target: runner
+    restart: unless-stopped
+    ports:
+      - "${ADMIN_BIND_ADDRESS:-0.0.0.0}:${ADMIN_PORT:-3001}:3000"
+    environment:
+      <<: *app-env
+      APP_MODE: admin
+      # Preset login. There is no default: the container will not start without both values,
+      # and the password must be at least 12 characters.
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     depends_on:
       db:
         condition: service_healthy

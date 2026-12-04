@@ -47,7 +47,7 @@ personas:
       uneasy: { speedFactor: 0.95, style: "quieter, more pauses" }
       irritated: { speedFactor: 0.92, style: "small and withdrawn" }
     turnTaking:
-      endOfTurnPatience: long   # Leah trails off; do not cut in on her pauses
+      endOfTurnPatience: long # Leah trails off; do not cut in on her pauses
 
   # Premium: cloud voice with a British male voice, Kokoro fallback.
   - id: tom-relationship-breakdown
@@ -60,7 +60,7 @@ personas:
     llm:
       provider: openai-compatible
       model: radiance/qwen3.8-27b-mxfp4.rad
-      maxTokens: 260   # Tom occasionally rambles
+      maxTokens: 260 # Tom occasionally rambles
     voice:
       ttsProvider: elevenlabs
       voiceId: EDIT-elevenlabs-voice-id-warm-british-male-30s
@@ -89,7 +89,7 @@ personas:
     llm:
       provider: openai-compatible
       model: radiance/qwen3.8-27b-mxfp4.rad
-      maxTokens: 160   # brief, dry answers
+      maxTokens: 160 # brief, dry answers
     voice:
       ttsProvider: google-chirp3
       voiceId: EDIT-en-GB-Chirp3-HD-voice-name
